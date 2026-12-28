@@ -17,7 +17,7 @@ FILES = {
     "": """
         .gitattributes .gitignore
         Illusion.sln build.py cold.py package.py rebuild.py requirements.txt
-        test_phase12.py verify.py
+        test_phase12.py test_source.py verify.py
     """,
     "Illusion": """
         Boss.cpp BossShot.cpp Bullet.cpp Collision.cpp Draw.cpp Enemy.cpp EnemyShot.cpp
@@ -38,8 +38,19 @@ FILES = {
         dx.tsv functions.tsv globals.tsv literals.tsv phase13.md phase13.tsv strings.tsv text.tsv
     """,
 }
-EXECUTABLE = {"build.py", "cold.py", "package.py", "rebuild.py", "test_phase12.py",
-              "verify.py", "checks/direct.py", "checks/measure.py", "checks/smoke.py", "checks/vendor.py"}
+EXECUTABLE = {
+    "build.py",
+    "cold.py",
+    "package.py",
+    "rebuild.py",
+    "test_phase12.py",
+    "test_source.py",
+    "verify.py",
+    "checks/direct.py",
+    "checks/measure.py",
+    "checks/smoke.py",
+    "checks/vendor.py",
+}
 
 
 def selected(root=ROOT):
@@ -50,7 +61,9 @@ def selected(root=ROOT):
         f = root / rel
         require(f.is_file() and f.resolve() == f, f"缺少文件或遇到符号链接 {rel}")
         raw = f.read_bytes()
-        require(raw and b"\0" not in raw and not raw.startswith((b"MZ", b"PK", b"!<arch>")), f"非文本输入 {rel}")
+        require(
+            raw and b"\0" not in raw and not raw.startswith((b"MZ", b"PK", b"!<arch>")), f"非文本输入 {rel}"
+        )
         if rel.parts[0] == "Illusion" or rel.name == "Illusion.sln":
             check = raw.replace(b"\r\n", b"")
             require(b"\n" not in check and b"\r" not in check, f"工程需要 CRLF {rel}")
