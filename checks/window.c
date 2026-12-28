@@ -97,15 +97,23 @@ int main(int argc, char **argv) {
         } else if ('0' <= arg[0] && arg[0] <= '9') {
             usleep(atoi(arg)*1000);
         } else {
+            // Optional key holds for the built-in replay speed controls.
+            int down = *arg != '-', up = *arg != '+';
+            if (!down || !up)
+                ++arg;
             KeyCode key = XKeysymToKeycode(display, XStringToKeysym(arg));
             if (!key)
                 return 4;
-            XTestFakeKeyEvent(display, key, True, CurrentTime);
-            XSync(display, False);
-            usleep(85000);
-            XTestFakeKeyEvent(display, key, False, CurrentTime);
-            XSync(display, False);
-            usleep(100000);
+            if (down) {
+                XTestFakeKeyEvent(display, key, True, CurrentTime);
+                XSync(display, False);
+            }
+            if (down && up) usleep(85000);
+            if (up) {
+                XTestFakeKeyEvent(display, key, False, CurrentTime);
+                XSync(display, False);
+            }
+            if (down && up) usleep(100000);
         }
     }
     XCloseDisplay(display);

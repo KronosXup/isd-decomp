@@ -1,0 +1,252 @@
+#!/usr/bin/env python3
+"""Regression tests on artificial input, without running or bundling a game."""
+
+import json
+import struct
+import sys
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from compare import CORE, GEOMETRY, Trace, compare, segments, sha, summary
+from recorded import checkpoints, credits, replay_length
+from suite import cases
+
+
+def tape(n=6):
+    b = bytearray(35 + 5 * (n + 1) + 11 * 112 + 9)
+    struct.pack_into("<I", b, 31, n)
+    b[35 : 35 + n] = range(1, n + 1)
+    b[35 + n] = 255
+    struct.pack_into("<d", b, len(b) - 9, 1.3)
+    return b
+
+
+def frames(n=6):
+    rows = np.zeros((n, 640), dtype="u1")
+    rows[:, 3] = 1
+    rows[:, 500] = 1
+    rows[:, 480] = 1
+    rows[:, 472] = rows[:, 505] = np.arange(1, n + 1)
+    rows[-1, 5] = 255
+    return rows
+
+
+def put(row, at, value, size=4):
+    row[at : at + size] = list(value.to_bytes(size, "little"))
+
+
+def artificial(root, rows, attributes):
+    (root / "game/replay").mkdir(parents=True)
+    assets = {
+        "replay/trial.rpy": tape(),
+        "Illusion.exe": b"not-a-program",
+        "img.dat": b"1",
+        "sound.dat": b"2",
+        "keyconfig.stg": b"3",
+        "IllusionScore.stg": b"4",
+        "Config.txt": b"5",
+    }
+    for k, value in assets.items():
+        (root / "game" / k).write_bytes(value)
+    meta = {
+        "mode": "fp",
+        "limit": 0,
+        "rate": 1,
+        "points": 0,
+        "returncode": 0,
+        "same_exe": True,
+        "same_replay": True,
+        "files": {k: sha(v) for k, v in assets.items()},
+    }
+    (root / "result.json").write_text(json.dumps(meta))
+    (root / "game.log").write_text(f"game status=0 observed={len(rows)} finish=1\n")
+    rows.tofile(root / "frames.bin")
+    attributes.tofile(root / "attributes.bin")
+    return Trace(root)
+
+
+class ReplayTest(unittest.TestCase):
+    def setUp(self):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.attrs = np.zeros((6, 3), dtype="<u8")
+        self.base = artificial(self.root / "a", frames(), self.attrs)
+
+    def test_passes(self):
+        r = compare(self.base, artificial(self.root / "b", frames(), self.attrs))
+        self.assertTrue(r["passed"])
+        self.assertEqual(r["changed_offsets"], [])
+        self.assertEqual(sum(b - a for a, b in CORE), 491)
+        self.assertEqual(sum(b - a for a, b in GEOMETRY), 80)
+
+    def test_gap_input_and_unfinished(self):
+        for col, value in (
+            (472, 4),
+            (505, 250),
+            (500, 0),
+            (503, 1),
+            (5, 255),
+            (480, 4),
+            (488, 1),
+        ):
+            x = frames()
+            x[2, col] = value
+            with self.subTest(col=col), self.assertRaises(ValueError):
+                segments(x, False, 0, 1, tape())
+        with self.assertRaisesRegex(ValueError, "partial"):
+            segments(frames()[:-1], False, 0, 1, tape())
+
+    def test_restart_checks_prefix(self):
+        x = np.vstack((frames()[:2], frames()))
+        self.assertEqual(segments(x, True, 0, 1, tape()), 2)
+        with self.assertRaises(ValueError):
+            segments(x, False, 0, 1, tape())
+        x[1, 505] ^= 16
+        with self.assertRaisesRegex(ValueError, "input stream"):
+            segments(x, True, 0, 1, tape())
+
+    def test_speed(self):
+        x = frames()
+        x[2:, 480] = 20
+        self.assertEqual(segments(x, False, 0, 20, tape()), 0)
+        with self.assertRaises(ValueError):
+            segments(x, False, 0, 20, tape(), True)
+        x[4, 480] = 1
+        with self.assertRaises(ValueError):
+            segments(x, False, 0, 20, tape())
+
+    def test_wrong_version_or_terminator(self):
+        for pos in (31, 35, 41, -2):
+            b = tape()
+            b[pos] = 255 if b[pos] != 255 else 0
+            with self.assertRaises(ValueError):
+                replay_length(b)
+
+    def test_missing_attribute_diagnostic_fails(self):
+        path = self.root / "a"
+        (path / "attributes.bin").unlink()
+        with self.assertRaisesRegex(ValueError, "attribute"):
+            Trace(path)
+
+    def test_mixed_settings_fail(self):
+        right = artificial(self.root / "b", frames(), self.attrs)
+        right.meta["points"] = 1
+        with self.assertRaisesRegex(ValueError, "setting"):
+            compare(self.base, right)
+
+    def test_mixed_save_rejected(self):
+        right = artificial(self.root / "b", frames(), self.attrs)
+        right.meta["files"]["IllusionScore.stg"] = sha(b"other")
+        with self.assertRaisesRegex(ValueError, "different starting"):
+            compare(self.base, right)
+
+    def test_short_recording(self):
+        path = self.root / "a"
+        (path / "frames.bin").write_bytes(b"x" * 639)
+        with self.assertRaisesRegex(ValueError, "size"):
+            Trace(path)
+
+    def test_changed_core_and_object_position(self):
+        for col in (
+            3,
+            64,
+            96,
+            140,
+            401,
+            408,
+            416,
+            504,
+            520,
+            532,
+            556,
+            580,
+            604,
+            628,
+            632,
+        ):
+            with self.subTest(col=col):
+                x = frames()
+                x[3, col] ^= 1
+                r = compare(self.base, artificial(self.root / str(col), x, self.attrs))
+                self.assertFalse(r["passed"])
+                self.assertEqual(
+                    r["field_differences"]["full_sample"], {"first": 4, "count": 1}
+                )
+
+    def test_display_and_color(self):
+        x = frames()
+        x[0, 32] = x[0, 400] = x[0, 484] = x[0, 536] = 1
+        r = compare(self.base, artificial(self.root / "b", x, self.attrs))
+        self.assertTrue(r["passed"])
+        self.assertEqual(r["field_differences"]["bullets_all"]["first"], 1)
+        self.assertEqual(r["changed_offsets"], [32, 400, 484, 536])
+        self.attrs[0, 0] = 1
+        r = compare(self.base, artificial(self.root / "c", x, self.attrs))
+        self.assertFalse(r["passed"])
+        self.assertTrue(r["same_core_and_geometry"])
+
+    def test_snapshot_is_after_stage_change(self):
+        b = tape()
+        pos = len(b) - 1241
+        b[pos + 3] = 1
+        struct.pack_into("<I", b, pos + 52, 3)
+        b[pos + 80] = 7
+        rows = frames()
+        rows[3:, 3] = 2
+        rows[3, 80] = 7
+        x = checkpoints(b, rows)["stage_checks"][0]
+        self.assertEqual((x["frame"], x["different"]), (4, []))
+        rows[3, 80] = 0
+        self.assertEqual(
+            checkpoints(b, rows)["stage_checks"][0]["different"], ["score"]
+        )
+
+    def test_score_carry_and_credits(self):
+        x = np.zeros((890, 640), dtype="u1")
+        x[:, 3] = 10
+        x[-1, 502] = 1
+        x[31:, 416] = 1
+        award = 512_000_000_000_000
+        for i, row in enumerate(x):
+            put(row, 472, 1000 + i)
+            put(row, 476, i)
+            if i >= 31:
+                put(row, 440, award, 8)
+                put(row, 464, award, 8)
+            high, low = divmod(
+                10**18 - 10 + min(100, max(0, i - 50)) * 10 * award, 10**18
+            )
+            put(row, 64, high)
+            put(row, 80, low, 8)
+        result = credits(x)
+        self.assertEqual(result["different_frames"], 0)
+        self.assertTrue(result["result_fields_ok"])
+        self.assertEqual(summary(x[-1])["score"], str(10**18 - 10 + 1000 * award))
+        x[54, 81] ^= 4
+        self.assertEqual(credits(x)["first_difference"], 1054)
+        with self.assertRaises(ValueError):
+            credits(x[1:])
+
+    def test_case_counts(self):
+        for full, extra, expected in (
+            (False, False, 3),
+            (False, True, 6),
+            (True, False, 18),
+            (True, True, 41),
+        ):
+            items = list(cases(full, extra))
+            self.assertEqual(len(items), expected)
+            self.assertEqual(len({i.name for i in items}), expected)
+            self.assertEqual(
+                len({(i.tape, i.rate, i.late, i.points, i.retry) for i in items}),
+                expected,
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()

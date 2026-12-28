@@ -41,6 +41,8 @@ BuildLog.htm
 *.dat
 *.stg
 *.rpy
+frames.bin
+attributes.bin
 *.png
 *.bmp
 *.ogg
