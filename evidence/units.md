@@ -1,12 +1,12 @@
-# 从主循环到各个编译单元
+# 编译单元与全局对象
 
-原版的 CodeView 记录保留了项目目录末尾的 `★Illusion/Release/Illusion.pdb`。文件头给出的链接器版本是 9.0，Rich 记录里产品号 138、构建号 30729 的计数恰好是 18。这里将游戏拆为 18 个开启全程序优化的 C++ 编译单元，交给 Visual C++ 2008 SP1 后能够重现原版的 Rich 记录。
+发行程序的 CodeView 路径以 `★Illusion/Release/Illusion.pdb` 结尾，链接器版本为 9.0。Rich 记录中产品号 138、构建号 30729 的计数为 18。当前工程采用 Visual C++ 2008 SP1，并对 18 个 C++ 编译单元启用全程序优化。生成的 Rich 记录与发行程序相同。
 
-Windows 从 `0x0053E12E` 的运行库启动代码进入。CRT 初始化完成后调用 `0x00401460` 的 `WinMain`，后者才是游戏入口。工程让链接器按默认规则选择入口。
+PE 入口为 `0x0053E12E`。CRT 初始化后调用位于 `0x00401460` 的 `WinMain`。工程使用链接器默认入口选择规则。
 
-## 哪段代码在哪个文件
+## 源文件索引
 
-表格按 LINK 接收对象文件的顺序排列。VCBuild 日志里的编译进度可能与此相反。编号对应[函数表](functions.tsv)，从 0 开始。地址按映像基址 `0x00400000` 计算，长度只计函数体。编号 98 的 moveBossTo 在 Main.cpp 中定义，最终地址落在两段 Boss 代码之间。编译单元、源码定义顺序和成品地址顺序是三个不同概念。
+下表按 LINK 的输入顺序排列。VCBuild 日志中的编译顺序可能相反。编号从 0 开始，对应[函数表](functions.tsv)。地址基于映像基址 `0x00400000`，长度只统计函数体。编号 98 的 `moveBossTo` 定义在 `Main.cpp`，链接后位于两段 Boss 代码之间。
 
 | 编译单元 | 函数编号 | 首地址 | 函数体字节 | 职责 |
 |---|---:|---:|---:|---|
@@ -29,19 +29,26 @@ Windows 从 `0x0053E12E` 的运行库启动代码进入。CRT 初始化完成后
 | [Boss.cpp](../Illusion/Boss.cpp) | 93–97、99 | 004285f0 | 11,922 | Boss 阶段、符卡及漫游 |
 | [BossShot.cpp](../Illusion/BossShot.cpp) | 100 | 0042b910 | 71,343 | Boss 弹幕 |
 
-## 头文件与全局数据
+## 头文件
 
-[define.h](../Illusion/define.h) 引入 DxLib 和系统声明并定义菜单按键宏。[struct.h](../Illusion/struct.h) 定义类型，包含尺寸检查。[function.h](../Illusion/function.h) 汇总函数声明和内联辅助函数。[GV.h](../Illusion/GV.h) 声明由 [Main.cpp](../Illusion/Main.cpp) 集中定义的全局变量。
+| 文件 | 内容 |
+|---|---|
+| [define.h](../Illusion/define.h) | DxLib 与系统声明、菜单按键宏 |
+| [struct.h](../Illusion/struct.h) | 数据结构与尺寸检查 |
+| [function.h](../Illusion/function.h) | 函数声明及内联辅助函数 |
+| [GV.h](../Illusion/GV.h) | 全局对象声明，对象定义位于 [Main.cpp](../Illusion/Main.cpp) |
 
-[变量表](globals.tsv) 记录 154 个对象，合计 2,401,507 字节，中间还有 38 字节对齐。起点为 `0x008AC978`，末尾的 `extends[5]` 在 `0x00AF6E81` 前结束。例如，姓名输入光标的列和行位于 `0x00A295CC` 和 `0x00A295CD`，在工程中是同一个对象的两个字段。
+## 全局对象
 
-[全局变量检查](../checks/globals_pdb.py) 从本次生成的 PDB 读取类型、数组尺寸和地址，再和 MAP 核对。游戏区的 9,221 处全局数据引用覆盖 556 个地址，包含这 154 个对象的起点。
+[globals.tsv](globals.tsv) 记录 154 个对象，共 2,401,507 字节，另有 38 字节对齐。存储范围为 `[0x008AC978, 0x00AF6E81)`，最后一个对象为 `extends[5]`。姓名输入光标的列和行分别位于 `0x00A295CC` 和 `0x00A295CD`，在工程中对应同一对象的两个字段。
 
-## 几处值得对照的写法
+[globals_pdb.py](../checks/globals_pdb.py) 从本次生成的 PDB 读取类型、数组尺寸和地址，并核对 MAP。游戏区的 9,221 处全局数据引用涉及 556 个不同地址，包含全部 154 个对象的起始地址。
 
-- [Main.cpp](../Illusion/Main.cpp) 的 `Clock` 每 60 帧求一次平均耗时，直接把样本加到全局变量 `meanFrameMs` 里。另用局部变量累加会改变编译器保存寄存器的时机。这段 239 字节的代码和其余函数一起参与链接时代码生成。
-- [Draw.cpp](../Illusion/Draw.cpp) 的 `RenderGame` 用局部引用读取回放标记。[Boss.cpp](../Illusion/Boss.cpp) 结算时先更新本局收取数，再区分回放与正式记录。改变访问顺序会影响对应的访存指令。
-- [DxLib 对照表](dx.tsv) 保留了只看未链接代码时的早期暂名。最初 47 处只有一个候选，8 处有多个，4 处短到难以辨认。现在可用 MAP、PDB 和 905 处游戏调用交叉核对全部 59 个入口。例如原先暂记为 `_limitFps` 的函数实际设置窗口图标，见 `Setup` 中的 `SetWindowIconID(100)`。
-- `DeleteGraph` 和 `DeleteSoundMem` 被 LINK 合并到 `0x00462380`。MAP 有两个名字，PDB 显示保留的函数体来自 DxSound.obj。[File.cpp](../Illusion/File.cpp) 那处传入的是关卡背景图句柄，所以源码写作 `DeleteGraph`。只看目标地址无法区分这两种调用。
+## 源码与符号对应关系
 
-原程序可以核对机器码和布局。这里的文件名、函数分组、类型名、字段含义和工程 GUID 仍是重建时的选择。
+- [Main.cpp](../Illusion/Main.cpp) 中的 `Clock` 每 60 帧计算平均耗时，直接向全局变量 `meanFrameMs` 累加样本。改用局部变量累加会影响寄存器保存时机。当前函数体为 239 字节。
+- [Draw.cpp](../Illusion/Draw.cpp) 的 `RenderGame` 通过局部引用读取回放标记。[Boss.cpp](../Illusion/Boss.cpp) 结算时先更新本局收取数，再区分回放与正式记录。两处访问顺序影响访存指令。
+- [dx.tsv](dx.tsv) 保留 59 个 DxLib 入口的初始暂名。初筛中 47 处只有一个候选，8 处有多个候选，4 处片段过短。最终名称根据 MAP、PDB 和 905 处游戏调用确定。例如，`Setup` 中原暂记为 `_limitFps` 的调用对应 `SetWindowIconID(100)`。
+- `DeleteGraph` 和 `DeleteSoundMem` 的链接地址均为 `0x00462380`。PDB 记录的函数体来自 `DxSound.obj`。[File.cpp](../Illusion/File.cpp) 中的调用传入关卡背景图句柄，据此采用 `DeleteGraph`。
+
+文件名、函数分组、类型名、字段含义和工程 GUID 属于重建工程的定义。

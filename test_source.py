@@ -343,6 +343,28 @@ class SourceTests(unittest.TestCase):
             [[r["tape"], r["checkpoint"], r["differences"]] for r in saved if r["differences"]],
             [["author", "final", "score"]],
         )
+        repeated = list(tsv("replay-bundled.tsv"))
+        result = load_json(ROOT / "evidence/replay-bundled.json")
+        baseline = {r["case"]: r for r in rows}
+        self.assertEqual(len(repeated), result["passed_cases"])
+        self.assertEqual(len(repeated), 18)
+        self.assertEqual(sum(int(r["frames"]) for r in repeated), result["frames"])
+        self.assertEqual(result["frames"], 1164687)
+        for fresh in repeated:
+            self.assertEqual(fresh["passed"], "1")
+            self.assertEqual(fresh["core_sha256_a"], fresh["core_sha256_b"])
+            self.assertEqual(fresh["geometry_sha256_a"], fresh["geometry_sha256_b"])
+            for field in (
+                "score",
+                "frames",
+                "end",
+                "misses",
+                "lives",
+                "graze",
+                "bombs_used",
+                "geometry_sha256_a",
+            ):
+                self.assertEqual(fresh[field], baseline[fresh["case"]][field])
         controls = {r["changed"]: r for r in tsv("replay-controls.tsv")}
         first = controls["author-held-on"]
         self.assertEqual(len(controls), 8)

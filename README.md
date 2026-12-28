@@ -1,55 +1,44 @@
-# ISD!! 1.30 的 C++ 反编译
+# ISD!! 1.30
 
-[《ILLUSION - Super Dimension.》](https://enamel9x.doorblog.jp/archives/1618118.html)是えなめる制作的原创弹幕射击游戏，简称 **ISD!!**。画面里是火柴人、满屏的子弹和很长很长的分数。这里重建的是 2015 年 1 月发布的日文 Windows 版 1.30。
+[《ILLUSION - Super Dimension.》](https://enamel9x.doorblog.jp/archives/1618118.html)的非官方 C++ 反编译工程。原作由えなめる制作，目标版本为日文 Windows 版 1.30（x86）。
 
-**这个工程可以从 C++ 重新编译出与发行版逐字节相同的 Illusion.exe。** 使用 Visual C++ 2008 SP1 和官方 DxLib 3.13d 无模型开发包，原生 Windows 编出的代码、游戏数据和资源已经一致。本轮还剩 29 个字节，分别记录构建时间、调试文件身份和校验和。在副本上还原这五项，2,767,872 个字节全部相同，没有跳过任何区间。
+仓库包含 Visual Studio 2008 工程、构建脚本和验证记录。函数名、类型与编译单元划分根据发行程序推定。游戏文件和第三方开发包需自行准备。重建代码尚未指定开源许可证，详见[授权说明](THIRD_PARTY.md)。
 
-想先了解这件事有多难，可以看[从发行包到可复编工程](docs/history.md)。想自己验证，直接看[构建指南](BUILDING.md)。
+## 构建
 
-## 从一局游戏读起
+工具链为 Visual C++ 2008 SP1。工程直接链接 DxLib 3.13d 无模型版的 14 个 x86 静态库，通过 [`/ORDER`](toolchain/game-order.txt) 指定 101 个游戏函数的顺序。C++ 源文件使用 CP932 编码和 CRLF 换行。
 
-从[主循环](Illusion/Entry.cpp)进入 [stepFrame](Illusion/Main.cpp)。一帧内要推进敌机、弹幕、道具与判定，随后把状态画到屏幕上。回放会按记录的按键驱动这些逻辑，屏幕上的一行数字有时也会影响结果。
-
-例如，为什么同一份通关录像，打开道具得分显示后会在第五关打完最后一条命？[道具代码](Illusion/Item.cpp)让得分飘字暂时占着道具的位置。新道具找到了不同的空位，顺序一换，先加倍率还是先拿分也跟着变。同一局只切换这个选项，第 8,165 帧的得分就相差 13,416,510。细节见[回放时怎样判断有没有跑偏](docs/behavior.md)。
-
-用发行版和未经标识还原的复编版各跑六份通关录像，**368,559 个逻辑帧**的分数、自机位置、Boss 状态和五类活动物体位置摘要逐帧一致。计入原速、快进、重来和设置对照，共 [41 组实测](evidence/replay-final.tsv)。其中 25 组两边都通关，16 组两边在同一帧出局。
-
-| 从哪里开始 | 可以查什么 |
-|---|---|
-| [原包录像实测](replays/README.md) | 从临时存档开始，逐帧比对发行版和复编成品 |
-| [18 个编译单元](evidence/units.md) | 各个 CPP 的分工、函数编号和地址 |
-| [101 个游戏函数](evidence/functions.tsv) | 函数名、真实入口、长度、COFF 名和文件 |
-| [154 个全局对象](evidence/globals.tsv) | 状态对象的类型、大小、地址与数组维数 |
-| [59 个库入口](evidence/dx.tsv) | 早期暂名、核验后的 DxLib 符号、库成员 |
-| [怎样把函数排回正确位置](docs/order.md) | 同一段代码换个顺序会改变什么，如何把最后两处排回去 |
-| [原生构建验收](evidence/build.md) | 29 字节分别在哪里，怎样独立检查整份文件 |
-
-## 三个容易混淆的结果
-
-| 问题 | 这次实际核对的结果 |
-|---|---|
-| 游戏逻辑编对了吗 | 101 个函数连同跳转表和对齐，连续 246,128 字节一致 |
-| 包括库在内的代码编对了吗 | 文件中整个 `.text` 的 2,105,856 字节一致，包含所有已绑定的地址 |
-| 整个 EXE 相同吗 | 原生 Windows 本次成品差 29 字节。恢复五项历史标识后相同。Wine 另有四个资源描述字段要还原 |
-
-两份最终文件可以直接逐字节比较。原版与复编成品的共同 SHA-256 如下。
-
-```text
-bf2f972be20f07c84e17aaa3be82bed1e637eb201349e6adf88ea9ce91ca57d6
-```
-
-## 复编与资料
-
-需要自备 `ISD_v130.zip`。在 Linux 上安装 Wine、Bubblewrap、7-Zip 和 Python 3.11 或更新版本，按[输入清单](BUILDING.md)将三份官方工具归档放入 `.local/archives/`。第一次核验通常从这里开始。
+在 x86-64 Linux 上按[构建指南](BUILDING.md)安装 Wine 等依赖。准备原包 `ISD_v130.zip`，将两份微软安装介质和 DxLib 开发包放入 `.local/archives/`。输出目录须为空或尚未创建。
 
 ```bash
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python -IB rebuild.py --original /path/to/ISD_v130.zip --out .local/first
+
+original=/path/to/ISD_v130.zip
+.venv/bin/python -IB rebuild.py --original "$original" --out .local/first
 ```
 
-默认执行两次隔离复编，一次从源码准备工程，一次重新解压工程包。加上 `--windows` 可以准备独立的 Windows 来宾复编材料。只核对一个已有文件用 [verify.py](verify.py)，无需准备工具链。
+默认执行两次独立构建。第一次从工程目录编译，结果写入 `.local/first/build/`。第二次解压工程包后编译，结果写入 `.local/first/unpacked/`。在 Windows 上编译时，先在 Linux 上通过 `--windows-only` 准备[离线构建目录](BUILDING.md#3-windows-构建)。
 
-项目使用原厂编译器、链接器与 14 份未改写的官方静态库，显式提供 101 项 `/ORDER`。源码的函数名、文件边界和部分写法来自反推，无法由字节一致唯一确定作者当年的工程。复编没有使用原作者的开发源码或 PDB。
+## 文件比对
 
-这是非官方研究工程。源码包不含原版程序、图标、图像、音乐、存档、预编译库或微软 SDK。重建代码仍含原作文字和关卡数据，尚未指定开源许可证。请先看[第三方依赖与授权状态](THIRD_PARTY.md)。
+比对基准为原包中的 `ISD_v130/Illusion.exe`。在[已验证的 Windows 和 Wine 构建](evidence/build.md)中，嵌入清单后的 `.text` 节与发行版一致。构建脚本保留原始文件，另生成两份副本。下表中的路径相对于每次构建的输出目录。差异字节数取自具体样本，会随构建标识变化。
+
+| 输出 | 内容 |
+|---|---|
+| `native/Illusion.exe` | VCBuild 嵌入清单后的原始文件。Windows 11 样本与发行版相差 29 字节，[Wine 样本](evidence/wine-pdb.json)相差 36 字节 |
+| `identity5/Illusion.exe` | 恢复两处时间戳、PDB GUID 和 Age，重新计算 PE 校验和。Windows 样本在此阶段与发行版一致 |
+| `Release/Illusion.exe` | Wine 构建另行还原资源节虚拟大小和三处 CodePage。两种环境的最终副本均与发行版逐字节一致 |
+
+```bash
+.venv/bin/python -IB verify.py --original "$original" --candidate .local/first/build/Release/Illusion.exe
+```
+
+`verify.py --candidate` 逐字节比较整个文件，任何差异都返回非零状态。参照文件大小为 2,767,872 字节，SHA-256 为 `bf2f972be20f07c84e17aaa3be82bed1e637eb201349e6adf88ea9ce91ca57d6`。
+
+## 工程索引
+
+- [编译单元](evidence/units.md) · [函数表](evidence/functions.tsv) · [全局变量](evidence/globals.tsv) · [DxLib 入口](evidence/dx.tsv)
+- [回放测试](replays/README.md) · [测试结果与覆盖范围](docs/behavior.md)
+- [工程重建记录](docs/history.md) · [链接顺序与相同代码折叠](docs/order.md) · [静态库对照](evidence/phase13.md)
+- [构建记录与字段偏移](evidence/build.md) · [第三方依赖与授权说明](THIRD_PARTY.md)

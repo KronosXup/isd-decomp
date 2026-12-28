@@ -1,0 +1,103 @@
+{
+  "reference": "bf2f972be20f07c84e17aaa3be82bed1e637eb201349e6adf88ea9ce91ca57d6",
+  "rebuilt": "5d62b75c05f6b648667b0317e273234d9339779e7430ee844256aeeac24a287f",
+  "tapes": {
+    "author": "55cc07756b8b78d4696e34e3d8913b86f5d6661392fb2a27140d642fa669b7fe",
+    "151216": "644deb15592e4422568bd153af7b13831ebe8fa34ee2ed7905b58cebd81936fa",
+    "160103": "d369168a330ec190f1f115328de7b6f8907a3a9c814756091bbd0499da5ee9a5"
+  },
+  "seeds": [
+    "c15611af8125f6ebccf3743e9aa6e2b604e280594e10319104ab3ca2edddbd38"
+  ],
+  "cases": 18,
+  "observations": 2329374,
+  "restart_prefix_frames_a": 0,
+  "restart_prefix_frames_b": 0,
+  "settings_compared": 3,
+  "fields_per_checkpoint": 10,
+  "distinct_conditions_without_speed": 6,
+  "frames": 1164687,
+  "by_rate": {
+    "1": {
+      "cases": 4,
+      "frames": 264099
+    },
+    "4": {
+      "cases": 4,
+      "frames": 264099
+    },
+    "20": {
+      "cases": 10,
+      "frames": 636489
+    }
+  },
+  "same_core_and_geometry": 18,
+  "passed_cases": 18,
+  "clear_cases": 13,
+  "out_cases": 5,
+  "one_clear_per_tape": 199798,
+  "saved_stages": 15,
+  "saved_differences": [
+    [
+      "author",
+      "final",
+      "score"
+    ]
+  ],
+  "different_frames": {
+    "core_diff": 0,
+    "objects_diff": 0,
+    "input_diff": 0,
+    "player_xy_diff": 0,
+    "score_diff": 0,
+    "boss_diff": 0,
+    "enemies_all_diff": 0,
+    "items_all_diff": 0,
+    "bullets_all_diff": 510646,
+    "lasers_all_diff": 119379,
+    "shots_all_diff": 277517,
+    "bullets_except_color_diff": 0,
+    "lasers_except_color_diff": 0,
+    "shots_except_color_diff": 0,
+    "elapsed_diff": 224361,
+    "draw_counter_diff": 699512,
+    "steps_diff": 3,
+    "spell_animation_diff": 117072,
+    "full_sample_diff": 854857,
+    "object_full_diff": 616284
+  },
+  "changed_offsets": [
+    32,
+    34,
+    400,
+    404,
+    480,
+    484,
+    485,
+    486,
+    536,
+    537,
+    538,
+    539,
+    540,
+    541,
+    542,
+    543,
+    560,
+    561,
+    562,
+    563,
+    564,
+    565,
+    566,
+    567,
+    608,
+    609,
+    610,
+    611,
+    612,
+    613,
+    614,
+    615
+  ]
+}

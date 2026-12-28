@@ -1,12 +1,21 @@
-# 用录像核对原版和复编版
+# 回放回归测试
 
-想知道同一局打到第五关会不会偏，可以把按键原样交给两份程序，在游戏逻辑每次更新后直接取数。即使最终失误数相同，途中某颗子弹的位置、Boss 血量或一次道具加分也可能不同。
+本目录的脚本在两个隔离的 Wine 环境中分别运行发行版 `Illusion.exe` 和复编目录下的 `native/Illusion.exe`。后者保留本次构建生成的时间戳、调试标识和校验和。两边使用相同的录像、游戏设置、素材和初始存档。
 
-这是单独启动的测试。它会**执行**自备发行包中的原程序，也会执行本机复编后**还没有还原时间戳等标识**的 `native/Illusion.exe`。两边各用独立的 Wine、Xvfb、游戏目录和存档副本，隔离网络及声音设备。构建脚本和普通的 `test_source.py` 不会触发它。
+程序间对照检查相同逻辑帧的状态。录像记录对照检查关末和结算数据。发行版回放的成绩也可能与录像保存值不同，因此两项结果分别报告。测量数据见[回放测试报告](../docs/behavior.md)。
 
-## 先跑自带的三份录像
+## 运行环境
 
-按[构建指南](../BUILDING.md)完成一次复编。命令从仓库根目录执行。下例使用 Wine 复编目录。如果已经接收 Windows 来宾结果，把 `build` 变量改为 `"$run/windows-build"`。
+- 已按[构建指南](../BUILDING.md)生成的构建目录，以及 `ISD_v130.zip`。
+- x86-64 Linux、支持 32 位程序的 Wine、Bubblewrap、Xvfb、xvfb-run、xauth、日语区域数据。
+- Python 虚拟环境、NumPy、C 编译器、X11、XTest、libpng 和支持 XXH3 的 xxHash 开发文件。
+- 系统允许父进程观察自己启动的 Wine 子进程，并设置硬件执行断点。
+
+所有命令从仓库根目录运行。`--out` 使用新目录或空目录。通过 `--xvfb-bin /path/to/bin` 可指定 Xvfb 工具目录。
+
+## 原包录像
+
+以下命令使用 Wine 构建结果。已接收 Windows 编译结果时，将 `build` 设为 `"$run/windows-build"`。
 
 ```bash
 original=/path/to/ISD_v130.zip
@@ -17,18 +26,20 @@ build="$run/build"
 .venv/bin/python -IB replays/suite.py --original "$original" --build "$build" --out .local/tapes
 ```
 
-测试环境为 x86-64 Linux，Wine 须能运行 32 位程序，需要 Bubblewrap、Xvfb、xvfb-run、xauth、日语区域数据、C 编译器，以及 X11、XTest、libpng 和支持 XXH3 的 xxHash 开发文件。自备 Xvfb 目录可加 `--xvfb-bin /path/to/bin`。需要允许本机父进程观察自己启动的 Wine 子进程。运行环境不支持硬件断点时，采集会报错。
+`test_compare.py` 使用人工数据测试比较器，不执行游戏。`suite.py` 会启动两个程序。默认按文件摘要选取原包中的三份录像，用复编程序新建临时存档，再将同一份存档复制到两边。默认使用右 Ctrl 快进，每个绘制帧推进 20 个逻辑帧，采样覆盖每个逻辑帧。
 
-默认从原包按摘要找录像，复编版先自己新建临时存档，再把相同初始内容分给两边。不读现有玩家目录。按游戏本身的右 Ctrl 快进，每次画面更新推进 20 个逻辑帧，每个逻辑帧都要比。三份录像依次运行。进程结束后保留本机的 `pairs/`，内含临时程序、数据、录像、存档和原始观测，请放在 Git 忽略的 `.local/` 下。每次输出到一个新目录。
+以下命令对三份原包录像执行 18 组测试，覆盖原速、快进和得分显示开关。
 
-- `replay-summary.json` 给出整批帧数、差异数、输入和两份 EXE 的摘要。
-- `replay-final.tsv` 每行一对。`a` 是原版，`b` 是复编版。`*_diff` 为出现该类差异的逻辑帧数，同一帧可能落入多列。
-- `replay-saved.tsv` 把每关末尾的十项数值和最终成绩与录像记录相比较。`recorded_score` 取自录像，`score` 取自本次实际重放。长分数按十进制文本阅读，导入表格时将这些列设为文本。
-- `comparisons.json` 保留每项首次差异、帧数、各次结算分解与取样摘要。设置对照另有 `replay-controls.tsv`。
+```bash
+.venv/bin/python -IB replays/suite.py --original "$original" --build "$build" \
+    --matrix --out .local/stock-matrix
+```
 
-## 只想复现一个现象
+[逐组记录](../evidence/replay-bundled.tsv)和[汇总](../evidence/replay-bundled.json)来自提交 `6b4debe` 的独立复编。测试结果与另三份本地样本的测量范围见[测试报告](../docs/behavior.md)。
 
-下面两次运行用同一份 ENAMEL 录像。先关得分显示，再打开。两边程序应当一起从零失误通关变成第五关出局。这是检验工具能不能发现跑偏的对照。
+## 单项测试
+
+[run.py](run.py) 每次执行一组。以下两条命令仅改变 ENAMEL 录像的道具得分显示开关。发行版的预期结果分别为第 67,279 帧通关和第 64,301 帧出局。
 
 ```bash
 .venv/bin/python -IB replays/run.py --original "$original" --build "$build" \
@@ -37,24 +48,18 @@ build="$run/build"
     --replay author --points 1 --rate 20 --out .local/labels-on
 ```
 
-已有采样可以反复查，下面两条都不启动游戏。
+| 选项 | 含义 |
+|---|---|
+| `--replay` | 录像标识。原包可选 `author`、`151216`、`160103` |
+| `--points 0` / `--points 1` | 关闭或启用道具得分显示 |
+| `--rate 1` / `4` / `20` | 原速、左 Ctrl 快进、右 Ctrl 快进 |
+| `--late-fast` | 先按原速播放，再切换到指定倍速。记录两边实际切换帧 |
+| `--retry` | 开局按一次 Backspace。检查重来前的输入和连续性，正式比较从重来后的第 1 帧开始 |
+| `--test-save` | 使用指定的双机体通关测试存档。省略时由程序创建存档 |
 
-```bash
-.venv/bin/python -IB replays/compare.py .local/labels-off/retail .local/labels-off/rebuilt \
-    --json .local/labels-off/again.json
-.venv/bin/python -IB replays/suite.py --review .local/tapes/pairs --out .local/again
-```
+## 扩展样本与离线复核
 
-## 加测原速、重来和不同设置
-
-```bash
-.venv/bin/python -IB replays/suite.py --original "$original" --build "$build" \
-    --matrix --out .local/stock-matrix
-```
-
-只用自备的原包能跑 18 组。`--rate 1` 为原速，`--rate 4` 为左 Ctrl，`--rate 20` 为右 Ctrl。`--late-fast` 先原速开始再快进。`--retry` 在开局按一次 Backspace，程序需恰好重新回到第 1 帧一次。快进由按键触发，途中切换到快进的准确帧号仍会随桌面调度变化，两边的实际首帧分别保留。
-
-另有三份本地测试录像 `ordinary-black.rpy`、`extra-black.rpy`、`extra-white.rpy`，来自模拟输入实跑。只有持有这些额外文件才能重做完整 41 组。`--test-save` 可指定对应的双机体通关测试存档。上述四个文件均按摘要校验，均未随仓库提供。省略存档时由程序新建，历史最高分等初值可能不同。下例的末行仅用来重读已有的 41 组结果。
+完整的 41 组测试还需要 `ordinary-black.rpy`、`extra-black.rpy` 和 `extra-white.rpy`。这些录像由模拟输入录制，和 `two-clears.stg` 一样按摘要校验，均不随仓库分发。下列命令分别执行完整测试和离线复核。
 
 ```bash
 .venv/bin/python -IB replays/suite.py --original "$original" --build "$build" \
@@ -63,13 +68,33 @@ build="$run/build"
 .venv/bin/python -IB replays/suite.py --matrix --review .local/all-tapes/pairs --out .local/recount
 ```
 
-## 怎样判定
+已有采样可通过 [compare.py](compare.py) 或 `suite.py --review` 重新比对。复核可在不启动游戏的情况下执行。
 
-1. [run.py](run.py) 先核对原版、复编成品和素材，再把副本交给[沙箱](inside.sh)。XTest 只负责游戏菜单、快进键、重来和退出。局内操作由游戏自己读取录像。
-2. [sample.c](sample.c) 在自启子进程里设置硬件执行断点。取样位置是 [stepFrame](../Illusion/Main.cpp) 中 `simulateField()` 返回后进入 `updatePause()` 的时刻。记录 640 字节，另写 24 字节的颜色诊断。观察器读取状态，不改游戏内存、输入数组或程序文件。两个版本的地址一致，不能直接拿这组地址测其他游戏或其他布局。
-3. [compare.py](compare.py) 检查录像版本和输入终止符，从第 1 帧查到结局或残机耗尽。漏帧、实际输入与录像不符、非法倍速、过早截断和没有正常退出都不通过。重来前的短段也检验连续性和按键，帧数单列。正式逐帧比较从重新开局开始。
-4. 每个逻辑帧直接比较 491 字节，覆盖自机、按键、残机、分数、擦弹、Boss、判定、关卡、结算和浮点控制等。另比五类活动物体的数量、槽位及二维坐标摘要。敌机和道具还比较完整活动记录摘要。敌弹、激光和自机弹同时保留完整摘要与单独的颜色诊断。后一份在观测副本中仅将颜色字节置零再算摘要。完整结果保留差异，其他属性有差异会使测试失败。
-5. 程序从标题开始计绘制帧，[自机弹](../Illusion/Player.cpp)和[敌弹](../Illusion/EnemyShot.cpp)有按这个计数选颜色的代码。绝对用时、绘制计数、实际快进切换帧、符卡得分动画单列。采样没有覆盖所有内存，摘要不能代替每字节对照，测试也不判定像素和声音。
-6. [recorded.py](recorded.py) 另读录像保存的关末数据。过关时游戏先存状态，后推进关号和计数，取样对应记录中 `segment + 1` 的逻辑帧。对通关录像还按观察到的评级重新计算三项奖励和整个结算阶段的高低位分数。[整批复核](suite.py)还会比较同一开局条件下四种播放方式的逻辑与位置摘要。
+```bash
+.venv/bin/python -IB replays/compare.py .local/labels-off/retail .local/labels-off/rebuilt \
+    --json .local/labels-off/again.json
+.venv/bin/python -IB replays/suite.py --review .local/tapes/pairs --out .local/again
+```
 
-两边一起复现原版录像的历史分差或出局，可以通过程序间的比较。它们和当年记录值的差别单列在保存值表里。阅读[实测结论](../docs/behavior.md)时可以沿着这两个问题分别检查。
+## 输出
+
+| 文件 | 内容 |
+|---|---|
+| `report.json` | 单项测试的输入、采样摘要、帧数和差异 |
+| `replay-summary.json` | 批次、EXE、初始存档及录像的摘要和差异计数 |
+| `replay-final.tsv` | 每组的结束帧、成绩和差异帧数。`a` 代表发行版，`b` 代表复编版。多列可能包含同一帧 |
+| `replay-saved.tsv` | 关末与结算数据。`recorded_score` 为录像保存值，`score` 为实测值。导入表格时按十进制文本读取分数 |
+| `replay-controls.tsv` | 设置对照中各字段首次出现差异的帧号 |
+| `comparisons.json` | 各组的首次差异、结算分解和摘要 |
+
+批量测试在 `pairs/` 保留两边的临时游戏目录、存档与原始采样。测试进程不接入网络和系统声音设备，不访问玩家目录。输出仅用于本地核验。
+
+## 采样与判定
+
+1. [run.py](run.py) 校验程序及输入文件，在[沙箱](inside.sh)中启动各自的 Wine 前缀与 Xvfb。XTest 用于菜单、快进、重来和退出，局内按键由游戏从录像读取。
+2. [sample.c](sample.c) 在 [stepFrame](../Illusion/Main.cpp) 调用 `simulateField()` 后、进入 `updatePause()` 时采样。每帧写入 640 字节和一份 24 字节的颜色诊断记录。采样器基于 1.30 的地址布局，仅读取游戏状态。
+3. [compare.py](compare.py) 检查版本、输入终止符、帧连续性、逐帧按键、倍速及进程退出状态。每帧直接比较 491 字节，并核对五类活动物体的数量、槽位和坐标摘要。敌机与道具还核对完整活动记录摘要。
+4. 敌弹、激光和自机弹的颜色受绘制计数影响。比较器记录完整属性差异，另在采样副本中仅清零颜色字节后计算摘要。其他属性的摘要不同会导致测试失败。用时、绘制计数、快进切换和得分动画单列。
+5. [recorded.py](recorded.py) 按 `segment + 1` 读取过关后的采样，核对十项关末数据。通关时根据实测评级复算三项奖励及结算阶段的分数。[suite.py](suite.py) 另核对相同开局条件下不同播放方式的逻辑与位置摘要。
+
+测试范围不包含全部进程内存、像素或音频输出。
