@@ -116,7 +116,9 @@ def run_case(game, out, driver, xvfb):
             "/test/game.sh",
         ]
     )
-    proc = subprocess.run(args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=90, check=False)
+    proc = subprocess.run(
+        args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=90, check=False
+    )
     log = proc.stdout.decode("utf8", "replace")
     require(
         proc.returncode == 0 and log.count("ILLUSION - Super Dimension.") == 2,
@@ -153,7 +155,8 @@ def run(archive, build, out, xvfb):
         locale = root / "locale"
         locale.mkdir()
         subprocess.run(
-            ["localedef", "--no-archive", "-i", "ja_JP", "-f", "UTF-8", locale / "ja_JP.UTF-8"], check=True
+            ["localedef", "--no-archive", "-i", "ja_JP", "-f", "UTF-8", locale / "ja_JP.UTF-8"],
+            check=True,
         )
         for name, (path, exe_hash) in variants.items():
             print(f"静音验证 {name} 的首次开局和保存后再进", flush=True)

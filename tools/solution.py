@@ -4,7 +4,6 @@ import shutil
 
 from shared import ROOT, digest, fresh, inventory, require, tsv
 
-HEADERS = ("DxCompileConfig.h", "DxDataType.h", "DxDataTypeWin.h", "DxDirectX.h", "DxLib.h")
 ICON_SHA256 = "730cda7a75019d6cc49048a109a9da01b32e9f51f28bcc8972384d56881512fb"
 
 
@@ -26,9 +25,18 @@ def vendor_names():
 
 
 def order_file():
+    data = (ROOT / "toolchain/game-order.txt").read_bytes()
+    require(
+        digest(data) == "2e1de94df59f98b3adafda54324bd892a26b9e225a574021f7b9463f85c007d9",
+        "排序表不是已验收版本",
+    )
+    return data
+
+
+def verify_order():
     rows = list(tsv("functions.tsv"))
     symbols = [t["coff"].removeprefix("_") for t in rows]
-    data = (ROOT / "toolchain/game-order.txt").read_bytes()
+    data = order_file()
     require(len(symbols) == len(set(symbols)) == 101, "函数顺序表有误")
     require(data == ("\r\n".join(symbols) + "\r\n").encode("ascii"), "/ORDER 与函数表不一致")
     return data
@@ -43,6 +51,7 @@ def check_solution(root):
 
 
 def stage(root, kit, icon):
+    verify_order()
     root = fresh(root)
     for name in expected():
         dst = root / name

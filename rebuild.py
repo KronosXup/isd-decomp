@@ -10,16 +10,17 @@ from zipfile import BadZipFile
 
 ROOT = Path(__file__).resolve().parent
 sys.path[:0] = [str(ROOT), str(ROOT / "tools"), str(ROOT / "checks")]
-from cold import isolated, unpack_project
 from finish import finish
 from guest import export_kit, import_build
 from identity import restore
 from original import icon_from_zip, reference
-from package import pack
 from prepare import prepare
 from shared import TARGET_SHA256, digest, dump, file_hash, fresh, require
 from solution import stage
-from verify import verify_build, show
+
+from cold import isolated, unpack_project
+from package import pack
+from verify import show, verify_build
 
 
 def finalize(original, folder, kit, *, windows=False):
@@ -73,10 +74,21 @@ def run(a):
     require((folder / "unpacked/Release/Illusion.exe").read_bytes() == first, "独立复编文件不一致")
     dump(folder / "comparison.json", {"project_sha256": file_hash(archive), "runs": results})
     if a.smoke:
-        subprocess.run([sys.executable, "-IB", str(ROOT / "checks/smoke.py"),
-                        "--original", str(a.original), "--build", str(folder / "build"),
-                        "--out", str(folder / "smoke"),
-                        *(["--xvfb-bin", str(a.xvfb_bin)] if a.xvfb_bin else [])], check=True)
+        subprocess.run(
+            [
+                sys.executable,
+                "-IB",
+                str(ROOT / "checks/smoke.py"),
+                "--original",
+                str(a.original),
+                "--build",
+                str(folder / "build"),
+                "--out",
+                str(folder / "smoke"),
+                *(["--xvfb-bin", str(a.xvfb_bin)] if a.xvfb_bin else []),
+            ],
+            check=True,
+        )
     print("两次独立构建全部通过，报告见", folder / "comparison.json")
 
 

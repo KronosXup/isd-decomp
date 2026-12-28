@@ -35,13 +35,14 @@ FILES = {
     """,
     "toolchain": "game-order.txt",
     "windows": "build.cmd build.ps1 Capture.cs sxs.config",
+    "docs": "history.md order.md behavior.md",
     "evidence": """
+        runs.tsv fields.tsv trials.tsv replay.tsv accepted.json
         solution.sha256 build.md dx.tsv functions.tsv globals.tsv literals.tsv phase13.md phase13.tsv strings.tsv text.tsv units.md
     """,
 }
 EXECUTABLE = {
     "build.py",
-    "cold.py",
     "package.py",
     "rebuild.py",
     "test_source.py",
@@ -59,7 +60,8 @@ def selected(root=ROOT):
         require(f.is_file() and f.resolve() == f, f"缺少文件或遇到符号链接 {rel}")
         raw = f.read_bytes()
         require(
-            raw and b"\0" not in raw and not raw.startswith((b"MZ", b"PK", b"!<arch>")), f"非文本输入 {rel}"
+            raw and b"\0" not in raw and not raw.startswith((b"MZ", b"PK", b"!<arch>")),
+            f"非文本输入 {rel}",
         )
         if rel.parts[0] == "Illusion" or rel.name in ("Illusion.sln", "game-order.txt"):
             check = raw.replace(b"\r\n", b"")

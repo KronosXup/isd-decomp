@@ -48,7 +48,8 @@ def vendor_files(folder, download=False):
                         require(dest.tell() + len(data) <= size, "下载文件过大")
                         dest.write(data)
                 require(
-                    partial.stat().st_size == size and file_hash(partial) == expected, f"校验失败 {leaf}"
+                    partial.stat().st_size == size and file_hash(partial) == expected,
+                    f"校验失败 {leaf}",
                 )
                 try:
                     p.hardlink_to(partial)
@@ -209,6 +210,7 @@ def prepare(archives, root, sevenzip=None, download=False):
         vc9(downloads / VS, kit, work, extract)
         engine(downloads / SDK, kit, work, extract)
         from solution import vendor_names
+
         names = ["DxLibNoneModel_VC/" + n for n in vendor_names()]
         extract(downloads / DX, kit / "dx", *names)
     dump(kit / "inputs.json", {leaf: info[2] for leaf, info in PACKAGES.items()})

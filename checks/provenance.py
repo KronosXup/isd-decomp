@@ -10,8 +10,8 @@ from pathlib import PureWindowsPath
 from archives import RELOC, Object, entries
 from globals_pdb import check_globals
 from linkdb import Database, u32
-from solution import vendor_names
 from shared import read_map, require, tsv
+from solution import vendor_names
 from vs2008 import PDB_PATH
 
 BASE = 0x400000
@@ -32,7 +32,7 @@ def build_log(root):
     require(
         re.findall(r"/ORDER:\S+", link, re.IGNORECASE) == [r"/ORDER:@E:\order.txt"]
         and not re.search(r"/(alternatename|include|pdbaltpath):", link, re.IGNORECASE),
-        "要求原厂 /ORDER 和已核验的排序表"
+        "要求原厂 /ORDER 和已核验的排序表",
     )
     require(report.lower().count('command line "link.exe') == 1, "链接次数异常")
     require(report.lower().count('command line "mt.exe') == 1, "清单嵌入次数异常")

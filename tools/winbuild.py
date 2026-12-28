@@ -138,5 +138,7 @@ class Windows:
         }
         self.calls.append(entry)
         if proc.returncode:
-            raise RuntimeError(f"{args[0]} exited {proc.returncode}\n{message[:1600]}\n{message[-400:]}")
+            raise RuntimeError(
+                f"{args[0]} exited {proc.returncode}\n{message[:1600]}\n{message[-400:]}"
+            )
         return message

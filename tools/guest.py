@@ -39,8 +39,17 @@ def export_kit(run):
 def import_build(run, archive, dest):
     checks = manifest((run / "windows-inputs.sha256").read_bytes())
     check_kit(run / "kit")
-    artifacts = ["link/Illusion.exe", "native/Illusion.exe", "native/Illusion.map", "native/Illusion.pdb",
-                 "intermediate/BuildLog.htm", "intermediate/Illusion.obj", "VCBuild.log", "order.txt", "windows.txt"]
+    artifacts = [
+        "link/Illusion.exe",
+        "native/Illusion.exe",
+        "native/Illusion.map",
+        "native/Illusion.pdb",
+        "intermediate/BuildLog.htm",
+        "intermediate/Illusion.obj",
+        "VCBuild.log",
+        "order.txt",
+        "windows.txt",
+    ]
     artifacts += ["intermediate/" + p.stem + ".obj" for p in sorted((ROOT / "Illusion").glob("*.cpp"))]
     with ZipFile(archive) as z:
         names = {n.replace("\\", "/"): n for n in z.namelist()}
@@ -57,5 +66,12 @@ def import_build(run, archive, dest):
             target.write_bytes(z.read(names[name]))
     dump(dest / "source-before.json", before)
     dump(dest / "source-after.json", after)
-    dump(dest / "host.json", {"host": "windows", "os": (dest / "windows.txt").read_text().strip(),
-                               "inputs": len(checks), "results_sha256": file_hash(archive)})
+    dump(
+        dest / "host.json",
+        {
+            "host": "windows",
+            "os": (dest / "windows.txt").read_text().strip(),
+            "inputs": len(checks),
+            "results_sha256": file_hash(archive),
+        },
+    )

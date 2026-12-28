@@ -10,14 +10,13 @@ import pefile
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent / "checks"))
 sys.path.insert(0, str(Path(__file__).resolve().parent / "tools"))
-from collections import Counter
 from comparison import differences, imports, load_json
 from finish import native_to_release
 from identity import restore
 from original import reference
 from provenance import trace
 from shared import TARGET_SHA256, TARGET_SIZE, digest, dump, require, tsv
-from solution import expected, order_file
+from solution import expected, verify_order
 from winbuild import check_kit
 
 BASE = 0x400000
@@ -120,8 +119,14 @@ def components(ref, target):
     require(current.OPTIONAL_HEADER.AddressOfEntryPoint == 0x13E12E, "CRT 入口不同")
     require(current.OPTIONAL_HEADER.CheckSum == current.generate_checksum(), "PE 校验和无效")
     require(imports(original) == imports(current), "系统导入不同")
+
     def slots(pe):
-        return [(m.dll, t.name or t.ordinal, t.address) for m in pe.DIRECTORY_ENTRY_IMPORT for t in m.imports]
+        return [
+            (m.dll, t.name or t.ordinal, t.address)
+            for m in pe.DIRECTORY_ENTRY_IMPORT
+            for t in m.imports
+        ]
+
     require(slots(original) == slots(current), "IAT 地址不同")
     require(original.RICH_HEADER.values == current.RICH_HEADER.values, "工具链记录不同")
     dlls = {name.decode(): len(entries) for name, entries in imports(current)}
@@ -162,7 +167,8 @@ def check_release(raw, normalized, fields):
     allowed = set()
     for start, (length, value) in expected.items():
         require(
-            int.from_bytes(normalized[start : start + length], "little") == value, f"标识异常 {start:#x}"
+            int.from_bytes(normalized[start : start + length], "little") == value,
+            f"标识异常 {start:#x}",
         )
         allowed.update(range(start, start + length))
     changes = [n for n, (a, b) in enumerate(zip(raw, normalized, strict=True)) if a != b]
@@ -213,13 +219,15 @@ def verify_build(original, build, kit=None):
     require(before == load_json(build / "source-after.json") == expected(), "构建前后的工程清单有误")
     if kit:
         check_kit(kit)
-    require((build / "order.txt").read_bytes() == order_file(), "实际排序表不同")
+    require((build / "order.txt").read_bytes() == verify_order(), "实际排序表不同")
     five = restore(raw)
     require((build / "identity5/Illusion.exe").read_bytes() == five, "五字段副本与计算结果不一致")
     results["identity5"] = differences(original, five)
     profile = {k: v for k, v in before.items() if k.endswith(".lib")}
     require(len(profile) == 14, "需要 14 份原厂静态库")
-    if load_json(build / "host.json")["host"] == "windows":
+    host = load_json(build / "host.json")["host"]
+    require(host in {"wine", "windows"}, "构建环境未识别")
+    if host == "windows":
         require(five == original and five == final, "Windows 仍有历史标识以外的差异")
     compiled = trace(build, pefile.PE(data=raw), kit)
     report = components(original, raw)

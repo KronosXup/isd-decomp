@@ -19,14 +19,15 @@ sys.path[:0] = [str(ROOT), str(ROOT / "tools"), str(ROOT / "checks")]
 sys.dont_write_bytecode = True
 
 import prepare
+from comparison import differences, load_json
 from original import ENTRY, extract_icon, icon_from_zip, reference
-from shared import TARGET_SIZE, digest, tsv
-from solution import ICON_SHA256, check_icon
+from shared import TARGET_SHA256, TARGET_SIZE, digest, file_hash, tsv
+from solution import ICON_SHA256, check_icon, check_solution, expected, verify_order
 
-import nomodel
 from package import pack, selected
+from verify import check_release, verify_build
 
-ORIGINAL = NOMODEL = SEVENZIP = None
+ORIGINAL = RUN = None
 
 
 class SourceTests(unittest.TestCase):
@@ -44,13 +45,33 @@ class SourceTests(unittest.TestCase):
 
     def test_inventory(self):
         files = [n for _, n in selected()]
-        extensions = {".md", ".py", ".sh", ".txt", ".c", ".cpp", ".h", ".sln", ".vcproj", ".rc", ".tsv"}
+        extensions = {
+            ".md",
+            ".py",
+            ".sh",
+            ".txt",
+            ".c",
+            ".cpp",
+            ".h",
+            ".sln",
+            ".vcproj",
+            ".rc",
+            ".tsv",
+            ".json",
+            ".cs",
+            ".cmd",
+            ".ps1",
+            ".config",
+            ".sha256",
+        }
         self.assertEqual(sum(n.endswith(".cpp") for n in files), 18)
         self.assertEqual(sum(n.endswith(".h") for n in files), 4)
         self.assertEqual(len(files), len(set(files)))
         for name in files:
             with self.subTest(name=name):
-                self.assertTrue(Path(name).suffix in extensions or name in (".gitattributes", ".gitignore"))
+                self.assertTrue(
+                    Path(name).suffix in extensions or name in (".gitattributes", ".gitignore")
+                )
                 self.assertFalse(Path(name).is_absolute())
                 self.assertNotIn("..", Path(name).parts)
         self.assertNotIn("Illusion/Illusion.ico", files)
@@ -141,37 +162,6 @@ class SourceTests(unittest.TestCase):
         self.assertEqual((len(icon), digest(icon)), (4286, ICON_SHA256))
         self.assertEqual(icon, extract_icon(reference(ORIGINAL)))
 
-    def test_nomodel_project(self):
-        xml = nomodel.project_xml(ROOT / "Illusion/Illusion.vcproj")
-        self.assertEqual(digest(xml), "2565866ecfaaa52efc8c6500eab1584575855764b06b371e0b7e93f495aee6cb")
-        self.assertEqual(xml.count(b'.lib"'), 14)
-        for flag in (
-            b"AdditionalDependencies",
-            b"DX_NON_MODEL",
-            b"GenerateMapFile",
-            b"SetChecksum",
-            b"CommandLine=",
-        ):
-            self.assertNotIn(flag, xml)
-        invalid = self.work / "other.exe"
-        invalid.write_bytes(b"not the requested 3.13d package")
-        with self.assertRaisesRegex(ValueError, "DxLibNoneModel"):
-            nomodel.prepare(ORIGINAL, invalid, self.work / "wrong")
-
-    def test_real_nomodel(self):
-        if NOMODEL is None:
-            self.skipTest("pass --original and --nomodel for the official no-model package")
-        project = self.work / "Windows project"
-        files = nomodel.prepare(ORIGINAL, NOMODEL, project, SEVENZIP)
-        self.assertEqual(len(files), 45)
-        self.assertEqual(
-            files["DxLib/DxLib.lib"], "f85809dc6d21bed93ffdca0f4f6d2bb464dd48bcd3b1b8848ea607161e184dd7"
-        )
-        self.assertEqual(
-            files["DxLib/DxUseCLib.lib"], "d1509ac803665b1dec063255e87f0a2654384f2d354ffaa459e19fb089910209"
-        )
-        self.assertEqual(files["Illusion/Illusion.ico"], ICON_SHA256)
-
     def test_interrupted_or_invalid_download_does_not_poison_cache(self):
         class Reply(io.BytesIO):
             @staticmethod
@@ -247,14 +237,112 @@ class SourceTests(unittest.TestCase):
             )
             self.assertIn(line, (ROOT / "evidence/phase13.md").read_text(encoding="utf-8"))
 
+    def test_release_project(self):
+        files = expected()
+        self.assertEqual(len(files), 45)
+        self.assertEqual(sum(n.endswith(".lib") for n in files), 14)
+        for name, value in files.items():
+            if not name.startswith("DxLib/") and not name.endswith(".ico"):
+                self.assertEqual(file_hash(ROOT / name), value, name)
+        self.assertEqual(len(verify_order().splitlines()), 101)
+        project = (ROOT / "Illusion/Illusion.vcproj").read_bytes()
+        self.assertEqual(project.count(b"/ORDER:@E:\\order.txt"), 1)
+        for option in (b"DX_NON_MODEL", b"DX_NON_BULLET_PHYSICS", b"VCCustomBuildTool"):
+            self.assertNotIn(option, project)
+        for path in (ROOT / "Illusion").iterdir():
+            if path.suffix in {".cpp", ".h"}:
+                s = path.read_text("cp932")
+                self.assertNotIn("LayoutPartitionProbe_", s)
+                self.assertNotIn("stopSoundIfPlaying(", s)
+                self.assertFalse(re.search(r"__asm\b|__declspec\s*\(\s*naked|_emit\b", s))
+
+    def test_boundaries(self):
+        funcs = list(tsv("functions.tsv"))
+        self.assertEqual([int(t["id"]) for t in funcs], list(range(101)))
+        self.assertEqual(sum(int(t["bytes"]) for t in funcs), 241820)
+        self.assertEqual(sum(int(t["ins"]) for t in funcs), 65896)
+        self.assertEqual(len(list(tsv("globals.tsv"))), 154)
+        self.assertEqual(len(list(tsv("literals.tsv"))), 610)
+        self.assertEqual(len(list(tsv("strings.tsv"))), 6)
+        self.assertEqual(len(list(tsv("text.tsv"))), 370)
+        self.assertEqual(len(list(tsv("dx.tsv"))), 59)
+        for t in funcs:
+            self.assertIn(
+                t["name"] + "(", (ROOT / "Illusion" / t["unit"]).read_text("cp932"), t["name"]
+            )
+
+    def test_history_counts(self):
+        rows = list(tsv("trials.tsv"))
+        self.assertEqual(len({(r["family"], r["label"]) for r in rows}), 695)
+        self.assertEqual(sum(r["status"] == "native success" for r in rows), 657)
+        self.assertEqual(sum(bool(r["identity9_diff"]) for r in rows), 580)
+        self.assertEqual(sum(r["identity9_diff"] == "0" for r in rows), 4)
+        samples = {r["id"]: r for r in tsv("runs.tsv")}
+        self.assertEqual(len(samples), 23)
+        self.assertEqual(int(samples["near-game"]["game_diff"]), 9)
+        self.assertGreater(int(samples["near-game"]["native_diff"]), 600000)
+        fields = list(tsv("fields.tsv"))
+        for run in {f["run"] for f in fields}:
+            group = [f for f in fields if f["run"] == run]
+            self.assertEqual(len(group), 9)
+            self.assertEqual(sum(int(t["width"]) for t in group), 48)
+            self.assertEqual(
+                sum(int(t["changed_bytes"]) for t in group), int(samples[run]["native_diff"])
+            )
+            for t in group:
+                old = bytes.fromhex(t["native_le"])
+                new = bytes.fromhex(t["original_le"])
+                self.assertEqual(len(old), int(t["width"]))
+                self.assertEqual(
+                    sum(x != y for x, y in zip(old, new, strict=True)), int(t["changed_bytes"])
+                )
+        saved = load_json(ROOT / "evidence/accepted.json")
+        self.assertEqual(saved["stages"]["native"]["sha256"], samples["clean-win"]["native_sha256"])
+        self.assertTrue(saved["stages"]["identity5"]["equal"])
+        self.assertEqual(saved["stages"]["release"]["sha256"], TARGET_SHA256)
+        self.assertEqual(saved["source"]["archive_code_verified"], 3906)
+
+    def test_full_file_includes_tail(self):
+        self.assertEqual(differences(b"abc", b"abd")["first_difference"], 2)
+        self.assertEqual(differences(b"abc", b"abcd")["different_positions"], 1)
+        self.assertEqual(differences(b"abc", b"ab")["first_difference"], 2)
+        self.assertEqual(differences(b"abc", b"ab")["ignored_ranges"], [])
+
+    def test_real_run(self):
+        if RUN is None:
+            self.skipTest("pass --original and --run for archived outputs")
+        ref = reference(ORIGINAL)
+        self.assertEqual(check_solution(RUN / "VS2008"), expected())
+        targets = [RUN / k for k in ("build", "unpacked", "windows-build") if (RUN / k).exists()]
+        self.assertTrue(targets)
+        for path in targets:
+            with self.subTest(run=path.name):
+                report = verify_build(ref, path, RUN / "kit")
+                self.assertEqual(report, load_json(path / "audit.json"))
+                self.assertEqual(report["native"]["game"]["matched"], 101)
+                self.assertEqual(report["source"]["archive_code_verified"], 3906)
+                self.assertFalse(report["stages"]["release"]["ignored_ranges"])
+                self.assertEqual((path / "Release/Illusion.exe").read_bytes(), ref)
+                if path.name == "windows-build":
+                    self.assertEqual((path / "identity5/Illusion.exe").read_bytes(), ref)
+                # Refuse even one unlisted position. No image is ever written.
+                raw = (path / "native/Illusion.exe").read_bytes()
+                receipt = load_json(path / "normalization.json")
+                test = bytearray(ref)
+                test[0x405] ^= 1
+                with self.assertRaises(ValueError):
+                    check_release(raw, bytes(test), receipt)
+                with self.assertRaises(ValueError):
+                    check_release(raw, ref, dict(receipt, changed_offsets=[]))
+                self.assertEqual(differences(ref, bytes(test))["different_positions"], 1)
+
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--original", type=Path)
-    cli.add_argument("--nomodel", type=Path)
-    cli.add_argument("--sevenzip", type=Path)
+    cli.add_argument("--run", type=Path)
     args, remaining = cli.parse_known_args()
-    if args.nomodel and not args.original:
-        cli.error("--nomodel requires --original")
-    ORIGINAL, NOMODEL, SEVENZIP = args.original, args.nomodel, args.sevenzip
+    if args.run and not args.original:
+        cli.error("--run requires --original")
+    ORIGINAL, RUN = args.original, args.run
     unittest.main(argv=[sys.argv[0], *remaining])

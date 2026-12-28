@@ -32,5 +32,6 @@ def load_json(p):
 
 def imports(pe):
     return [
-        (dll.dll, [(t.name, t.hint, t.ordinal) for t in dll.imports]) for dll in pe.DIRECTORY_ENTRY_IMPORT
+        (dll.dll, [(t.name, t.hint, t.ordinal) for t in dll.imports])
+        for dll in pe.DIRECTORY_ENTRY_IMPORT
     ]
