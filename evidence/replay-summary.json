@@ -1,0 +1,106 @@
+{
+  "reference": "bf2f972be20f07c84e17aaa3be82bed1e637eb201349e6adf88ea9ce91ca57d6",
+  "rebuilt": "882bffc6b0b9dd2685b7f4e3da516f1b8e209647dd2aaf2163dfd36610699c6d",
+  "tapes": {
+    "author": "55cc07756b8b78d4696e34e3d8913b86f5d6661392fb2a27140d642fa669b7fe",
+    "151216": "644deb15592e4422568bd153af7b13831ebe8fa34ee2ed7905b58cebd81936fa",
+    "160103": "d369168a330ec190f1f115328de7b6f8907a3a9c814756091bbd0499da5ee9a5",
+    "extra-white": "a17133448a3c084b729a2eec361a62b0de4a6f1186632a4e92e1eedd4c142480",
+    "extra-black": "10d80e96806f42f9c9efdd405e4c2a5843b917e0ec9e52e9274cc6323ccbe584",
+    "ordinary-black": "171851e9e6d58f6a7317769d56ac6114ac5065e19e81234b472536b6c5ab3c4a"
+  },
+  "seeds": [
+    "d165a245672985eb75e0c97ee5265578f19cc2dfd6b3d105b3aa1807a7e75cd3"
+  ],
+  "cases": 41,
+  "observations": 3996140,
+  "restart_prefix_frames_a": 1129,
+  "restart_prefix_frames_b": 1111,
+  "settings_compared": 8,
+  "fields_per_checkpoint": 10,
+  "distinct_conditions_without_speed": 14,
+  "frames": 1998070,
+  "by_rate": {
+    "1": {
+      "cases": 9,
+      "frames": 457264
+    },
+    "4": {
+      "cases": 9,
+      "frames": 457264
+    },
+    "20": {
+      "cases": 23,
+      "frames": 1083542
+    }
+  },
+  "same_core_and_geometry": 41,
+  "passed_cases": 41,
+  "clear_cases": 25,
+  "out_cases": 16,
+  "one_clear_per_tape": 368559,
+  "saved_stages": 22,
+  "saved_differences": [
+    [
+      "author",
+      "final",
+      "score"
+    ]
+  ],
+  "different_frames": {
+    "core_diff": 0,
+    "objects_diff": 0,
+    "input_diff": 0,
+    "player_xy_diff": 0,
+    "score_diff": 0,
+    "boss_diff": 0,
+    "enemies_all_diff": 0,
+    "items_all_diff": 0,
+    "bullets_all_diff": 1132281,
+    "lasers_all_diff": 318074,
+    "shots_all_diff": 629666,
+    "bullets_except_color_diff": 0,
+    "lasers_except_color_diff": 0,
+    "shots_except_color_diff": 0,
+    "elapsed_diff": 310738,
+    "draw_counter_diff": 1713804,
+    "steps_diff": 4,
+    "spell_animation_diff": 155637,
+    "full_sample_diff": 1792240,
+    "object_full_diff": 1421625
+  },
+  "changed_offsets": [
+    32,
+    34,
+    400,
+    404,
+    480,
+    484,
+    485,
+    486,
+    536,
+    537,
+    538,
+    539,
+    540,
+    541,
+    542,
+    543,
+    560,
+    561,
+    562,
+    563,
+    564,
+    565,
+    566,
+    567,
+    608,
+    609,
+    610,
+    611,
+    612,
+    613,
+    614,
+    615
+  ]
+}

@@ -211,7 +211,12 @@ class SourceTests(unittest.TestCase):
             a, b = rows[j], rows[j + 3]
             self.assertEqual((a["run"], b["run"]), ("list1", "zip1"))
             self.assertEqual((a["project"], b["project"]), (name, name))
-            for key in ("text_sha256", "identity_only_sha256", "text_diff_bytes", "game_diff_bytes"):
+            for key in (
+                "text_sha256",
+                "identity_only_sha256",
+                "text_diff_bytes",
+                "game_diff_bytes",
+            ):
                 self.assertEqual(a[key], b[key])
             self.assertNotEqual(a["native_sha256"], b["native_sha256"])
         for r in rows:
@@ -301,6 +306,48 @@ class SourceTests(unittest.TestCase):
         self.assertTrue(saved["stages"]["identity5"]["equal"])
         self.assertEqual(saved["stages"]["release"]["sha256"], TARGET_SHA256)
         self.assertEqual(saved["source"]["archive_code_verified"], 3906)
+
+    def test_replay_records(self):
+        second = load_json(ROOT / "evidence/replay-build.json")
+        tally = load_json(ROOT / "evidence/replay-summary.json")
+        self.assertEqual(tally["reference"], TARGET_SHA256)
+        self.assertEqual(tally["rebuilt"], second["stages"]["native"]["sha256"])
+        self.assertNotEqual(tally["rebuilt"], TARGET_SHA256)
+        self.assertTrue(second["stages"]["identity5"]["equal"])
+        self.assertEqual(second["native_sections"][".text"]["different_positions"], 0)
+        self.assertEqual(len(second["libraries"]), 14)
+        stock = list(tsv("replay-stock.tsv"))
+        rows = list(tsv("replay-final.tsv"))
+        self.assertEqual(sum(int(r["frames"]) for r in stock), 199798)
+        self.assertEqual(len({r["case"] for r in rows}), tally["cases"])
+        self.assertEqual((len(stock), len(rows), len(tally["tapes"])), (3, 41, 6))
+        self.assertEqual(sum(int(r["frames"]) for r in rows), tally["frames"])
+        self.assertEqual(sum(r["end"] == "clear" for r in rows), tally["clear_cases"])
+        for r in rows + stock:
+            self.assertEqual((r["passed"], r["same_length"]), ("1", "1"))
+            self.assertEqual(r["core_sha256_a"], r["core_sha256_b"])
+            self.assertEqual(r["geometry_sha256_a"], r["geometry_sha256_b"])
+            for key in (
+                "core",
+                "objects",
+                "bullets_except_color",
+                "lasers_except_color",
+                "shots_except_color",
+            ):
+                self.assertEqual(r[key + "_diff"], "0")
+        for key, count in tally["different_frames"].items():
+            self.assertEqual(sum(int(r[key]) for r in rows), count)
+        saved = list(tsv("replay-saved.tsv"))
+        self.assertEqual(sum(r["checkpoint"] != "final" for r in saved), 22)
+        self.assertEqual(
+            [[r["tape"], r["checkpoint"], r["differences"]] for r in saved if r["differences"]],
+            [["author", "final", "score"]],
+        )
+        controls = {r["changed"]: r for r in tsv("replay-controls.tsv")}
+        first = controls["author-held-on"]
+        self.assertEqual(len(controls), 8)
+        self.assertEqual(int(first["first_score"]), 8165)
+        self.assertEqual(int(first["first_score_a"]) - int(first["first_score_b"]), 13416510)
 
     def test_full_file_includes_tail(self):
         self.assertEqual(differences(b"abc", b"abd")["first_difference"], 2)
