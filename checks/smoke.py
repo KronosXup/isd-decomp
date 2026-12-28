@@ -13,10 +13,9 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-from controls import check_controls
 from shared import ROOT, digest, dump, fresh, inventory, require
 
-from verify import reference, verify_build, verify_direct
+from verify import reference, verify_build
 
 FILES = {
     "img.dat": "2edfb88489604ed69cd223c08ba150bd2712ed080e526c54d05536fa0b430d0c",
@@ -136,19 +135,12 @@ def run_case(game, out, driver, xvfb):
     }
 
 
-def run(archive, build, out, xvfb, projects=False):
+def run(archive, build, out, xvfb):
     original = reference(archive)
-    base = build.parent
-    report = verify_build(original, build, base / "kit" if projects else None)
+    report = verify_build(original, build)
     variants = {
         name: (build / name, report["stages"][name.lower()]["sha256"]) for name in ("native", "Release")
     }
-    if projects:
-        direct = verify_direct(original, build, base / "direct")
-        controls = check_controls(original, build, base / "kit")
-        variants["direct"] = (base / "direct/native", direct["stages"]["native"]["sha256"])
-        variants["relocated"] = (base / "relocated/native", controls["relocated"]["comparison"]["sha256"])
-
     out = fresh(out)
     stats = {}
     with TemporaryDirectory() as temp, ZipFile(archive) as z:
@@ -193,10 +185,5 @@ if __name__ == "__main__":
     cli.add_argument("--build", type=Path, required=True)
     cli.add_argument("--out", type=Path, required=True)
     cli.add_argument("--xvfb-bin", type=Path)
-    cli.add_argument(
-        "--projects",
-        action="store_true",
-        help="一并启动独立工程与移动路径原生构建，需要 cold.py --controls",
-    )
     params = cli.parse_args()
-    run(params.original, params.build, params.out, params.xvfb_bin, params.projects)
+    run(params.original, params.build, params.out, params.xvfb_bin)

@@ -10,7 +10,7 @@ from pathlib import PureWindowsPath
 from archives import RELOC, Object, entries
 from globals_pdb import check_globals
 from linkdb import Database, u32
-from prepare import AUXILIARY
+from solution import vendor_names
 from shared import read_map, require, tsv
 from vs2008 import PDB_PATH
 
@@ -30,7 +30,9 @@ def build_log(root):
     for option in ("/LTCG ", "/OPT:REF ", "/OPT:ICF ", "/RELEASE ", "/DYNAMICBASE ", "/MANIFEST "):
         require(option in link, f"missing linker option {option}")
     require(
-        not re.search(r"/(order|alternatename|include|pdbaltpath):", link, re.IGNORECASE), "非原生布局选项"
+        re.findall(r"/ORDER:\S+", link, re.IGNORECASE) == [r"/ORDER:@E:\order.txt"]
+        and not re.search(r"/(alternatename|include|pdbaltpath):", link, re.IGNORECASE),
+        "要求原厂 /ORDER 和已核验的排序表"
     )
     require(report.lower().count('command line "link.exe') == 1, "链接次数异常")
     require(report.lower().count('command line "mt.exe') == 1, "清单嵌入次数异常")
@@ -54,9 +56,9 @@ def contribution_data(obj, index):
     return obj.data(index), tuple(sorted(sites))
 
 
-def code_inventory(build, kit):
-    originals = [kit / "vc9/lib/libcmt.lib", build / "dx/DxLib.lib"]
-    originals.extend(kit / "dx/lib" / (name + ".lib") for name in AUXILIARY)
+def code_inventory(kit):
+    originals = [kit / "vc9/lib/libcmt.lib"]
+    originals.extend(kit / "dx" / name for name in vendor_names() if name.endswith(".lib"))
     result = defaultdict(set)
     for path in originals:
         for member in entries(path.read_bytes()):
@@ -149,6 +151,9 @@ def trace(build, pe, kit=None):
     db = Database(target / "Illusion.pdb")
     symbols = {n: a for a, n, _ in read_map(target / "Illusion.map")}
     cg = Object((build / "intermediate/Illusion.obj").read_bytes())
+    counts = Counter(h[0] for h in cg.headers.values())
+    require(counts[".text"] == 122 and counts[".rdata"] == 982, "LTCG 贡献计数不同")
+    require(not any("LayoutPartitionProbe_" in s.name for s in cg.symbols.values()), "发现旧版探针")
     names = {s.name: s.section for s in cg.symbols.values() if s.section > 0 and s.storage == 2}
     check_pdb(pe, db)
 
@@ -166,7 +171,7 @@ def trace(build, pe, kit=None):
             refs[bisect_right(addrs, f.site) - 1].append(f)
     game = list(tsv("functions.tsv"))
     raw = pe.get_memory_mapped_image()
-    archive = code_inventory(build, kit) if kit else None
+    archive = code_inventory(kit) if kit else None
     names_seen = set()
     verified, thunks = 0, 0
     for i, (c, off) in enumerate(zip(code, addrs, strict=True)):
@@ -208,6 +213,8 @@ def trace(build, pe, kit=None):
         "unit_order": units,
         "code_contributions": len(code),
         "source_functions": len(game),
+        "ltcg_text": counts[".text"],
+        "ltcg_rdata": counts[".rdata"],
         "archive_code_verified": verified if archive is not None else None,
         "import_thunks": thunks,
         "fixup_counts": {str(k): v for k, v in sorted(fixnum.items())},

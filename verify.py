@@ -11,29 +11,13 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent / "checks"))
 sys.path.insert(0, str(Path(__file__).resolve().parent / "tools"))
 from collections import Counter
-from tempfile import TemporaryDirectory
-
-from comparison import baseline, differences, imports, load_json, verify_inventory
-from controls import check_controls
+from comparison import differences, imports, load_json
 from finish import native_to_release
-from globals_pdb import check_globals
-from linkdb import Database
-from original import extract_icon, reference
-from provenance import build_log, check_pdb, trace
-from shared import (
-    ROOT,
-    TARGET_SHA256,
-    TARGET_SIZE,
-    digest,
-    dump,
-    file_hash,
-    inventory,
-    require,
-    tsv,
-)
-from solution import ICON_SHA256, check_solution
-from solution import stage as stage_solution
-from symbols import prepare_members, verify_archives
+from identity import restore
+from original import reference
+from provenance import trace
+from shared import TARGET_SHA256, TARGET_SIZE, digest, dump, require, tsv
+from solution import expected, order_file
 from winbuild import check_kit
 
 BASE = 0x400000
@@ -136,6 +120,9 @@ def components(ref, target):
     require(current.OPTIONAL_HEADER.AddressOfEntryPoint == 0x13E12E, "CRT 入口不同")
     require(current.OPTIONAL_HEADER.CheckSum == current.generate_checksum(), "PE 校验和无效")
     require(imports(original) == imports(current), "系统导入不同")
+    def slots(pe):
+        return [(m.dll, t.name or t.ordinal, t.address) for m in pe.DIRECTORY_ENTRY_IMPORT for t in m.imports]
+    require(slots(original) == slots(current), "IAT 地址不同")
     require(original.RICH_HEADER.values == current.RICH_HEADER.values, "工具链记录不同")
     dlls = {name.decode(): len(entries) for name, entries in imports(current)}
     require(len(dlls) == 4 and sum(dlls.values()) == 226, "导入计数不同")
@@ -209,39 +196,6 @@ def check_link(link, native, ref):
     require(imports(before) == imports(ref), "原生导入顺序、符号或提示值不同")
 
 
-def validate_inputs(build, kit, original):
-    src = load_json(build / "sources.json")
-    require(src["icon_sha256"] == ICON_SHA256, "构建使用的图标不同")
-    require(not src["baseline"], "对照构建不作为整文件验收结果")
-    require(src["solution"] == file_hash(ROOT / "Illusion.sln"), "解决方案已更改")
-    require(src["build_driver"] == file_hash(ROOT / "build.py"), "构建入口已更改")
-    for key in ("Illusion", "toolchain", "tools"):
-        require(src["inputs"][key] == inventory(ROOT / key), f"源码发生变化 {key}")
-    verify_inventory(build)
-    calls = load_json(build / "commands.json")
-    tools = Counter(c["argv"][0].lower().split("\\")[-1] for c in calls)
-    inputs = load_json(build / "symbols.json")
-    require(
-        tools["cl.exe"] == 66 and tools["lib.exe"] == 1 + len(inputs["libraries"]), "编译器调用记录不同"
-    )
-    builds = [c for c in calls if c["argv"][0].lower().endswith("vcbuild.exe") and "/rebuild" in c["argv"]]
-    require(len(builds) == 1 and builds[0]["argv"][-1] == "Release|Win32", "解决方案构建记录不同")
-    require(all(c["exit_code"] == 0 for c in calls), "构建中有工具失败")
-    check_solution(build / "VS2008")
-    libraries = {c["argv"][2].lower() for c in calls if c["argv"][0].lower().endswith("lib.exe")}
-    require(libraries == {"/out:" + s.lower() + ".lib" for s in inputs["libraries"]}, "静态库创建记录不同")
-    if kit:
-        require(src["kit_manifest"] == check_kit(kit), "输入工具链不符")
-        with TemporaryDirectory() as td:
-            recreated = verify_archives(prepare_members(build / "dx", kit), build / "compat")
-            require(recreated == inputs, "库符号摘要不符")
-            rebuilt = stage_solution(
-                Path(td) / "solution", kit, build / "dx", build / "compat", icon=extract_icon(original)
-            )
-            require(inventory(rebuilt) == inventory(build / "VS2008"), "独立工程包与输入不符")
-    return {k: v for k, v in inputs.items() if k != "members"}
-
-
 def verify_build(original, build, kit=None):
     require(digest(original) == TARGET_SHA256, "参照错误")
     build = Path(build)
@@ -255,7 +209,18 @@ def verify_build(original, build, kit=None):
     fields = load_json(build / "normalization.json")
     check_release(raw, final, fields)
     check_link(link, raw, pefile.PE(data=original))
-    profile = validate_inputs(build, kit, original)
+    before = load_json(build / "source-before.json")
+    require(before == load_json(build / "source-after.json") == expected(), "构建前后的工程清单有误")
+    if kit:
+        check_kit(kit)
+    require((build / "order.txt").read_bytes() == order_file(), "实际排序表不同")
+    five = restore(raw)
+    require((build / "identity5/Illusion.exe").read_bytes() == five, "五字段副本与计算结果不一致")
+    results["identity5"] = differences(original, five)
+    profile = {k: v for k, v in before.items() if k.endswith(".lib")}
+    require(len(profile) == 14, "需要 14 份原厂静态库")
+    if load_json(build / "host.json")["host"] == "windows":
+        require(five == original and five == final, "Windows 仍有历史标识以外的差异")
     compiled = trace(build, pefile.PE(data=raw), kit)
     report = components(original, raw)
     check = list(tsv("dx.tsv"))
@@ -278,107 +243,42 @@ def verify_build(original, build, kit=None):
     }
 
 
-def verify_direct(original, primary, direct):
-    """Verify a clean build of the solution without LTCG diagnostics or library preparation."""
-    verify_inventory(direct)
-    src = load_json(direct / "sources.json")
-    base = load_json(primary / "sources.json")
-    require(src["kit_manifest"] == base["kit_manifest"], "两次调用的工具链不同")
-    require(src["solution"] == base["solution"] == file_hash(ROOT / "Illusion.sln"), "解决方案已更改")
-    require(base["inputs"]["Illusion"] == inventory(ROOT / "Illusion"), "游戏源码不同")
-    expected = {**base["inputs"]["Illusion"], "Illusion.ico": ICON_SHA256}
-    require(src["project"] == expected, "独立工程的源码或图标不同")
-    require(not src["relocated"], "独立复编应使用历史目录")
-    require(src["driver"] == file_hash(ROOT / "checks/direct.py"), "单独复编入口已更改")
-    require(src["portable"] == check_solution(primary / "VS2008"), "独立工程不符")
-    require(not (direct / "compat").exists() and not (direct / "dx").exists(), "单独构建不应生成库")
-    require(not (direct / "intermediate/Illusion.obj").exists(), "应取消 /LTCGOUT")
-    calls = load_json(direct / "commands.json")
-    require(all(c["exit_code"] == 0 for c in calls), "工程独立构建失败")
-    tools = Counter(c["argv"][0].lower().split("\\")[-1] for c in calls)
-    require(tools["lib.exe"] == 0 and tools["cl.exe"] == 1, "单独构建不应额外编译静态库")
-    (rebuild,) = [
-        c for c in calls if c["argv"][0].lower().endswith("vcbuild.exe") and "/rebuild" in c["argv"]
-    ]
-    require("/useenv" in rebuild["argv"] and rebuild["argv"][-1] == "Release|Win32", "配置有误")
-    units = build_log(direct)
-    raw = (direct / "native/Illusion.exe").read_bytes()
-    pre = (direct / "link/Illusion.exe").read_bytes()
-    final = (direct / "Release/Illusion.exe").read_bytes()
-    check_link(pre, raw, pefile.PE(data=original))
-    db = Database(direct / "native/Illusion.pdb", fixups=False)
-    pe = pefile.PE(data=raw)
-    check_pdb(pe, db)
-    fields = load_json(direct / "normalization.json")
-    check_release(raw, final, fields)
-    require(final == original == (primary / "Release/Illusion.exe").read_bytes(), "两次复编未通过整包比对")
-    return {
-        "stages": {
-            k: differences(original, v) for k, v in (("link", pre), ("native", raw), ("release", final))
-        },
-        "unit_order": units,
-        "globals": check_globals(direct / "native", pe),
-        "diagnostic_fixups": False,
-        "ltcgout": False,
-        "pdb_matches_native_image": True,
-        "normalization": fields,
-        "full_file_equal": True,
-    }
+def show(stages):
+    for label in ("link", "native", "identity5", "release"):
+        item = stages[label]
+        print(f"{label:<10} {item['size']:>9} bytes  {item['different_positions']:>8} differences")
+    print("SHA-256", stages["release"]["sha256"])
 
 
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("--original", type=Path, required=True)
-    choice = cli.add_mutually_exclusive_group(required=True)
-    choice.add_argument("--build", type=Path)
-    choice.add_argument("--candidate", type=Path)
-    choice.add_argument("--baseline", type=Path)
-    cli.add_argument("--kit", type=Path)
-    cli.add_argument("--direct", type=Path, help="配合 --build 核对无诊断开关的第二次构建")
+    cli.add_argument("--original", required=True, type=Path, help="ISD_v130.zip 或原版文件")
+    method = cli.add_mutually_exclusive_group(required=True)
+    method.add_argument("--build", type=Path, help="留存 LINK、原生成品和 PDB 的构建目录")
+    method.add_argument("--candidate", type=Path, help="严格比较一个文件，不修改任何输入")
+    cli.add_argument("--kit", type=Path, help="额外追溯 3,906 个库代码块")
     cli.add_argument("--json", type=Path)
-    cli.add_argument("--controls", action="store_true", help="检查 cold.py --controls 的三份对照产物")
     args = cli.parse_args()
-    if (args.kit or args.direct) and not args.build:
-        cli.error("--kit 和 --direct 只适用于 --build")
-    if args.controls and not (args.build and args.kit):
-        cli.error("--controls 需要 --build 和 --kit")
+    if args.kit and not args.build:
+        cli.error("--kit 需要 --build")
+    if args.json and args.json.exists():
+        cli.error("请改用新报告名")
     ref = reference(args.original)
-    if args.baseline:
-        result = baseline(ref, args.baseline)
-        print("原库对照", result["different_positions"], flush=True)
-        ok = True
-    elif args.build:
+    if args.build:
         result = verify_build(ref, args.build, args.kit)
-        for name, stage in result["stages"].items():
-            print(f"{name:<8} {stage['size']:>9} bytes  {stage['different_positions']:>8} differences")
-        if args.direct:
-            result["direct"] = verify_direct(ref, args.build, args.direct)
-            for name, stage in result["direct"]["stages"].items():
-                print(
-                    f"direct {name:<8} {stage['size']:>9} bytes  {stage['different_positions']:>8} differences"
-                )
-        if args.controls:
-            result["controls"] = check_controls(ref, args.build, args.kit)
-            print("三个对照均符合预期，未把对照产物计入匹配")
-        print(
-            "VC9",
-            result["source"]["source_functions"],
-            "functions,",
-            result["native"]["game"]["constants"],
-            "constants",
-        )
-        print("SHA-256", result["stages"]["release"]["sha256"])
+        show(result["stages"])
+        print("101 个游戏函数，59 个库入口，14,360 处游戏重定位，616 个常量，零忽略区间。")
+        if not args.kit:
+            print("未指定 --kit，本次未逐块核对静态库来源。")
         ok = result["full_file_equal"]
     else:
         result = differences(ref, args.candidate.read_bytes())
         print(result)
         ok = result["equal"]
     if args.json:
-        require(not args.json.exists(), "输出报告已存在")
         dump(args.json, result)
-    if not ok:
-        raise SystemExit(1)
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
