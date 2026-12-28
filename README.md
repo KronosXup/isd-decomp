@@ -14,6 +14,7 @@
 
 | 从哪里开始 | 可以查什么 |
 |---|---|
+| [原包录像实测](replays/README.md) | 从临时存档开始，逐帧比对发行版和复编成品 |
 | [18 个编译单元](evidence/units.md) | 各个 CPP 的分工、函数编号和地址 |
 | [101 个游戏函数](evidence/functions.tsv) | 函数名、真实入口、长度、COFF 名和文件 |
 | [154 个全局对象](evidence/globals.tsv) | 状态对象的类型、大小、地址与数组维数 |
