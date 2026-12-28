@@ -15,7 +15,8 @@ from identity import restore
 from original import reference
 from shared import digest, require, tsv
 
-NAMES = ("all-published", "one-rebuilt", "two-rebuilt")
+LEGACY = ("all-published", "one-rebuilt", "two-rebuilt")
+RUNS = {"list1": LEGACY, "zip1": LEGACY, "nomodel": ("plain", "trace", "header")}
 GAME_RVA = 0x1000
 GAME_BYTES = 246128
 
@@ -61,7 +62,7 @@ def records(original, archive, run):
             require(key in paths and paths[key].file_size <= 4 * 1024 * 1024, "记录缺失或异常 " + key)
             return z.read(paths[key])
 
-        for project in NAMES:
+        for project in RUNS[run]:
             link, native = image(project, "link"), image(project, "native")
             require(regions(link) == regions(native), "嵌入清单后代码变化")
             # This diagnostic changes only a temporary value in memory. It is
@@ -85,7 +86,7 @@ def main():
     opt = cli.add_mutually_exclusive_group(required=True)
     opt.add_argument("--candidate", type=Path, help="测量指定文件，不改写任何字段")
     opt.add_argument("--results", type=Path, help="只读检查内部原始构建记录 ZIP")
-    cli.add_argument("--run", choices=("list1", "zip1"))
+    cli.add_argument("--run", choices=RUNS)
     a = cli.parse_args()
     if bool(a.results) != bool(a.run):
         cli.error("--results 与 --run 需同时指定")

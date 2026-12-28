@@ -209,7 +209,14 @@ class SourceTests(unittest.TestCase):
 
     def test_windows_rows(self):
         rows = list(tsv("phase13.tsv"))
-        self.assertEqual(len(rows), 6)
+        self.assertEqual(len(rows), 9)
+        plain, trace, header = rows[6:]
+        self.assertEqual([r["project"] for r in rows[6:]], ["plain", "trace", "header"])
+        self.assertTrue(all(r["run"] == "nomodel" for r in rows[6:]))
+        self.assertEqual(plain["text_sha256"], trace["text_sha256"])
+        self.assertNotEqual(plain["text_sha256"], header["text_sha256"])
+        self.assertEqual(plain["identity_only_sha256"], trace["identity_only_sha256"])
+        self.assertEqual(int(plain["game_diff_bytes"]), 1040)
         for j, name in enumerate(("all-published", "one-rebuilt", "two-rebuilt")):
             a, b = rows[j], rows[j + 3]
             self.assertEqual((a["run"], b["run"]), ("list1", "zip1"))
@@ -217,28 +224,28 @@ class SourceTests(unittest.TestCase):
             for key in ("text_sha256", "identity_only_sha256", "text_diff_bytes", "game_diff_bytes"):
                 self.assertEqual(a[key], b[key])
             self.assertNotEqual(a["native_sha256"], b["native_sha256"])
-            for r in (a, b):
-                self.assertGreater(int(r["identity_only_diff_bytes"]), 0)
-                self.assertGreater(int(r["native_diff_bytes"]), 0)
-                self.assertEqual(int(r["game_size_bytes"]), 246128)
-                fields = (
-                    "native_size_bytes",
-                    "game_diff_bytes",
-                    "text_diff_bytes",
-                    "link_diff_bytes",
-                    "native_diff_bytes",
-                    "identity_only_diff_bytes",
-                )
-                line = (
-                    "| "
-                    + r["run"]
-                    + " | "
-                    + name
-                    + " | "
-                    + " | ".join(f"{int(r[k]):,}" for k in fields)
-                    + " |"
-                )
-                self.assertIn(line, (ROOT / "evidence/phase13.md").read_text(encoding="utf-8"))
+        for r in rows:
+            self.assertGreater(int(r["identity_only_diff_bytes"]), 0)
+            self.assertGreater(int(r["native_diff_bytes"]), 0)
+            self.assertEqual(int(r["game_size_bytes"]), 246128)
+            fields = (
+                "native_size_bytes",
+                "game_diff_bytes",
+                "text_diff_bytes",
+                "link_diff_bytes",
+                "native_diff_bytes",
+                "identity_only_diff_bytes",
+            )
+            line = (
+                "| "
+                + r["run"]
+                + " | "
+                + r["project"]
+                + " | "
+                + " | ".join(f"{int(r[k]):,}" for k in fields)
+                + " |"
+            )
+            self.assertIn(line, (ROOT / "evidence/phase13.md").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

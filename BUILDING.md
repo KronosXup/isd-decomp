@@ -107,6 +107,19 @@ done
 
 第二条命令只读测量原生文件，分别给出游戏区、完整代码节和整文件的差异。测量成功不等于匹配。另有[第 13 阶段的 Windows 记录](evidence/phase13.md)用于了解未经符号处理的结果。
 
+## 直接使用无模型发行包
+
+如果已有 [DxLib 3.13d 的 VC 无模型包](https://dxlib.xsrv.jp/cgi/patiobbs/patio.cgi?mode=view&no=5873)，可以单独生成一个使用 14 个原厂库的工程。这个步骤只需 Python、pefile、7-Zip 和自备的两个归档。无需 VC6、VC8 或 Wine。维护者提供的是临时下载，脚本只读取本地文件。
+
+```bash
+"$PY" -IB nomodel.py --original "$ORIGINAL" \
+    --package /path/to/DxLibNoneModel_VC_3_13d.exe --out .local/nomodel
+```
+
+打开 `.local/nomodel/Illusion.sln`，在 VC2008 SP1 选择 Release Win32。程序从已核验的开发包中读取 5 个头文件和 14 个静态库，直接交给 VCBuild。不会运行自解压程序，不处理库成员，不创建历史标识副本。要指定 7-Zip 路径可加 `--sevenzip`。
+
+这是用于研究普通链接行为的对照工程。运行前请阅读[实测数据](evidence/phase13.md)。要复验逐字节一致的结果，仍使用 `rebuild.py`。两条路径的本机工程都含有原版图标与外部库，不应和文本源码包混淆。
+
 ## 用 Visual Studio 打开
 
 在独立目录解压本机生成的 `ISD-1.30-VS2008.zip`，打开 `★Illusion/Illusion.sln`，选择 **Release | Win32**。也可以在已经设置好的 Visual C++ 2008 SP1 开发命令行中，从解决方案所在目录执行这条命令。
@@ -126,4 +139,4 @@ VCBuild.exe /nologo /useenv /rebuild Illusion.sln "Release|Win32"
 "$PY" -IB package.py ../isd-decomp-source.zip
 ```
 
-测试中的 `--original` 可省略，此时不检查真实图标的提取。打包命令按文件名清单创建新的文本源码 ZIP，不需要游戏、Wine 或工具归档。已存在的目标文件不会被覆盖。
+测试中的 `--original` 可省略，此时不检查真实图标的提取。要同时验证官方无模型工程，在测试命令里加 `--nomodel /path/to/DxLibNoneModel_VC_3_13d.exe`，必要时再加 `--sevenzip`。打包命令按文件名清单创建新的文本源码 ZIP，不需要游戏、Wine 或工具归档。已存在的目标文件不会被覆盖。
