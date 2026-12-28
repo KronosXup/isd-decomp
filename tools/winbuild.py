@@ -1,17 +1,15 @@
-"""Run the pinned Windows compilers in a per-build, silent Wine prefix."""
+"""Run the stock x86 VC9 toolchain in a disposable, silent Wine prefix."""
 
 import json
 import os
 import shutil
 import subprocess
-import threading
 from pathlib import Path
 from tempfile import TemporaryDirectory, TemporaryFile
 
 from shared import KIT_SHA256, dump, file_hash, inventory, require
 
 VC9 = r"C:\Kit\vc9\bin"
-VC8 = r"C:\Kit\vc8\bin"
 SDK = r"C:\Kit\sdk\bin"
 
 
@@ -27,33 +25,27 @@ def silent_env(prefix):
         ALSOFT_DRIVERS="null",
         WINEDLLOVERRIDES="winepulse.drv,winealsa.drv,winemenubuilder.exe,mscoree,mshtml=d",
         WINEPATH=VC9 + ";" + SDK,
-        INCLUDE=r"C:\Kit\vc8\include;C:\Kit\sdk\include",
-        LIB=r"C:\Work\Dx;C:\Kit\sdk\lib;C:\Kit\vc9\lib;C:\Kit\dx\lib",
+        INCLUDE=r"C:\Kit\vc9\include;C:\Kit\sdk\include",
+        LIB=r"C:\Kit\sdk\lib;C:\Kit\vc9\lib",
     )
     return env
 
 
-def check_kit(kit, vc9_only=False):
+def check_kit(kit):
     require(file_hash(kit / "files.json") == KIT_SHA256, "工具清单与已验证版本不符")
     files = json.loads((kit / "files.json").read_text(encoding="utf-8"))
-    if vc9_only:
-        files = {k: v for k, v in files.items() if k.startswith(("vc9/", "sdk/"))}
-        actual = {f"{d}/{p}": v for d in ("vc9", "sdk") for p, v in inventory(kit / d).items()}
-    else:
-        actual = inventory(kit)
-        del actual["files.json"]
-    require(files == actual, "工具或 SDK 发生变化，请重新展开四个输入包")
-    return file_hash(kit / "files.json")
+    actual = inventory(kit)
+    del actual["files.json"]
+    require(files == actual, "工具、SDK 或原厂开发库与清单不符")
+    return KIT_SHA256
 
 
 class Windows:
-    def __init__(self, kit, out, vc9_only=False):
+    def __init__(self, kit, out):
         for cmd in ("wine", "wineserver", "localedef"):
             require(shutil.which(cmd), f"未找到 {cmd}")
         self.kit = kit.resolve()
-        self.vc9_only = vc9_only
         self.out = out
-        self.lock = threading.Lock()
         self.calls = []
         self.scratch = TemporaryDirectory(prefix=".private-", dir=out)
         self.prefix = Path(self.scratch.name) / "wine"
@@ -108,18 +100,16 @@ class Windows:
             check=True,
         )
         self.run(self.prefix, "cmd.exe", "/c", "ver")
-        if self.vc9_only:
-            for name in ("vc9", "sdk"):
-                shutil.copytree(self.kit / name, self.c / "Kit" / name)
-        else:
-            shutil.copytree(self.kit, self.c / "Kit")
+        for name in ("vc9", "sdk"):
+            shutil.copytree(self.kit / name, self.c / "Kit" / name)
+        # Use the in-process Microsoft provider in Wine's private copy only.
+        # Windows uses mspdb80.dll and mspdbsrv.exe directly from the ISO.
+        vc = self.c / "Kit/vc9/bin"
+        shutil.copyfile(vc / "mspdbcore.dll", vc / "mspdb80.dll")
         self.work.mkdir()
-        for name, cmd, version in (("VC8", VC8, "14.00.50727.762"), ("VC9", VC9, "15.00.30729.01")):
-            if name == "VC8" and self.vc9_only:
-                continue
-            info = self.run(self.work, cmd + r"\cl.exe")
-            require(version in info and "80x86" in info, f"意外的 {name} 编译器 {info[:180]}")
-            print(name, version, "x86", flush=True)
+        info = self.run(self.work, VC9 + r"\cl.exe")
+        require("15.00.30729.01" in info and "80x86" in info, "需要 x86 VC9 SP1")
+        print("VC9 15.00.30729.01 x86", flush=True)
 
     def run(self, wd, *args):
         with TemporaryFile() as log:
@@ -146,8 +136,7 @@ class Windows:
             "exit_code": proc.returncode,
             "messages": message,
         }
-        with self.lock:
-            self.calls.append(entry)
+        self.calls.append(entry)
         if proc.returncode:
             raise RuntimeError(f"{args[0]} exited {proc.returncode}\n{message[:1600]}\n{message[-400:]}")
         return message

@@ -2,7 +2,7 @@
 
 import shutil
 
-from shared import ROOT, digest, fresh, inventory, require
+from shared import ROOT, digest, fresh, inventory, require, tsv
 
 HEADERS = ("DxCompileConfig.h", "DxDataType.h", "DxDataTypeWin.h", "DxDirectX.h", "DxLib.h")
 ICON_SHA256 = "730cda7a75019d6cc49048a109a9da01b32e9f51f28bcc8972384d56881512fb"
@@ -13,42 +13,44 @@ def check_icon(data):
     return data
 
 
-def stage(root, kit, dx, prepared=None, *, icon):
-    from prepare import AUXILIARY
-
-    root = fresh(root)
-    shutil.copyfile(ROOT / "Illusion.sln", root / "Illusion.sln")
-    game = fresh(root / "Illusion")
-    for path in (ROOT / "Illusion").iterdir():
-        if path.is_file() and path.suffix in (".cpp", ".h", ".rc", ".vcproj"):
-            shutil.copyfile(path, game / path.name)
-    (game / "Illusion.ico").write_bytes(check_icon(icon))
-    folder = fresh(root / "DxLib")
-    for name in HEADERS:
-        shutil.copyfile(kit / "dx/src" / name, folder / name)
-    for stem in ("DxLib", *AUXILIARY):
-        name = stem + ".lib"
-        original = (dx if stem == "DxLib" else kit / "dx/lib") / name
-        lib = prepared / name if prepared and (prepared / name).exists() else original
-        shutil.copyfile(lib, folder / name)
-    return root
+def expected():
+    listing = ROOT / "evidence/solution.sha256"
+    rows = [line.split("  ", 1) for line in listing.read_text("ascii").splitlines()]
+    files = {name: digest for digest, name in rows}
+    require(len(files) == len(rows) == 45, "工程应有 45 个输入")
+    return files
 
 
-def check_solution(root, *, vendor=False):
+def vendor_names():
+    return [k[6:] for k in expected() if k.startswith("DxLib/")]
+
+
+def order_file():
+    rows = list(tsv("functions.tsv"))
+    symbols = [t["coff"].removeprefix("_") for t in rows]
+    data = (ROOT / "toolchain/game-order.txt").read_bytes()
+    require(len(symbols) == len(set(symbols)) == 101, "函数顺序表有误")
+    require(data == ("\r\n".join(symbols) + "\r\n").encode("ascii"), "/ORDER 与函数表不一致")
+    return data
+
+
+def check_solution(root):
     files = inventory(root)
-    expected = {
-        "Illusion.sln": 1,
-        "Illusion/*.vcproj": 1,
-        "Illusion/*.cpp": 18,
-        "Illusion/*.h": 4,
-        "Illusion/*.ico": 1,
-        "Illusion/*.rc": 1,
-        "DxLib/*.h": 5,
-        "DxLib/*.lib": 14 if vendor else 11,
-    }
-    for pattern, count in expected.items():
-        require(len(list(root.glob(pattern))) == count, f"工程文件数量有误 {pattern}")
-    require(len(files) == sum(expected.values()), "工程中含多余输入")
-    require(not any(p.is_symlink() for p in root.rglob("*")), "工程中含外部链接")
+    require(files == expected(), "45 项工程输入与已验收的文件不一致")
+    require(not any(p.is_symlink() for p in root.rglob("*")), "工程含符号链接")
     check_icon((root / "Illusion/Illusion.ico").read_bytes())
     return files
+
+
+def stage(root, kit, icon):
+    root = fresh(root)
+    for name in expected():
+        dst = root / name
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        if name == "Illusion/Illusion.ico":
+            dst.write_bytes(check_icon(icon))
+        else:
+            src = kit / "dx" / dst.name if name.startswith("DxLib/") else ROOT / name
+            shutil.copyfile(src, dst)
+    check_solution(root)
+    return root

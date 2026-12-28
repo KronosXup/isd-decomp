@@ -7,7 +7,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-KIT_SHA256 = "161e7a5ddd9354d570241b3d464c9775857c073af6b06f76e30977f5b86e9268"
+KIT_SHA256 = "bed251ee71fb4e6feb1984c6074c25918a352c32550b1172ba0795c9f800e347"
 TARGET_SIZE = 2767872
 TARGET_SHA256 = "bf2f972be20f07c84e17aaa3be82bed1e637eb201349e6adf88ea9ce91ca57d6"
 

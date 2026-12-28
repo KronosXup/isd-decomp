@@ -9,8 +9,8 @@ import threading
 from contextlib import contextmanager
 
 import pefile
-from shared import file_hash, fresh, require
-from solution import check_solution
+from shared import dump, file_hash, fresh, require
+from solution import check_solution, order_file
 from winbuild import VC9
 
 SOLUTION_DIR = "なおき/ゲーム部屋/★Illusion"
@@ -67,7 +67,7 @@ def original_link(exe, path):
     require(link.generate_checksum() == link.OPTIONAL_HEADER.CheckSum, "原始 LINK 校验和不符")
 
 
-def project(win, output, source, trace=True, *, vendor=False, relocated=False):
+def project(win, output, source):
     vc = win.c / "Kit/vc9/bin"
     for module in ("vcbuild.dll", "VCProjectEngine.dll"):
         win.run(vc, r"C:\windows\syswow64\regsvr32.exe", "/s", module)
@@ -79,9 +79,12 @@ def project(win, output, source, trace=True, *, vendor=False, relocated=False):
     drive = win.prefix / "drive_e"
     drive.mkdir()
     (win.prefix / "dosdevices/e:").symlink_to("../drive_e")
-    folder = "Dev/Illusion" if relocated else SOLUTION_DIR
+    folder = SOLUTION_DIR
+    (drive / "order.txt").write_bytes(order_file())
+    (output / "order.txt").write_bytes(order_file())
     root = drive / folder
-    check_solution(source, vendor=vendor)
+    before = check_solution(source)
+    dump(output / "source-before.json", before)
     shutil.copytree(source, root)
     src = root / "Illusion"
     win.env.update(
@@ -91,9 +94,8 @@ def project(win, output, source, trace=True, *, vendor=False, relocated=False):
         VSInstallDir="C:\\Kit\\",
         WindowsSdkDir="C:\\Kit\\sdk\\",
     )
-    if trace:
-        # Save the compiler output and the linker's relocation trace for audit.
-        win.env["LINK"] = r"/debugtype:cv,fixup /ltcgout:Release\Illusion.obj"
+    # Retain the actual LTCG object and fixup records for independent audit.
+    win.env["LINK"] = r"/debugtype:cv,fixup /ltcgout:Release\Illusion.obj"
 
     raw = fresh(output / "link")
     native = fresh(output / "native")
@@ -118,6 +120,9 @@ def project(win, output, source, trace=True, *, vendor=False, relocated=False):
                 shutil.copyfile(f, native / f.name)
         if tmp.is_dir():
             shutil.copytree(tmp, output / "intermediate")
+    after = {name: file_hash(root / name) for name in before}
+    dump(output / "source-after.json", after)
+    require(before == after and (drive / "order.txt").read_bytes() == order_file(), "构建输入发生变化")
     (output / "VCBuild.log").write_text(log + "\n", encoding="utf-8")
     require("0 error(s), 0 warning(s)" in log, "VCBuild 报告了警告或错误")
     require("1 Projects succeeded, 0 Projects failed" in log, "解决方案构建失败")

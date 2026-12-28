@@ -1,10 +1,9 @@
-"""Extract four pinned vendor archives without running any installer or SFX."""
+"""Extract two Microsoft ISOs and the original no-model development kit without running any installer or SFX."""
 
 import re
 import shutil
 import subprocess
 import urllib.request
-import zipfile
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -12,8 +11,7 @@ from shared import KIT_SHA256, dump, file_hash, fresh, inventory, require
 
 VS = "VS2008ExpressWithSP1ENUX1504728.iso"
 SDK = "6.1.6000.16384.10.WindowsSDK_Vista_Feb2007Update_rtm.DVD.Rel.iso"
-DX = "DxLib_VC3_13d.exe"
-SOURCE = "DxLibMake3_13d.zip"
+DX = "DxLibNoneModel_VC_3_13d.exe"
 MS = "https://download.microsoft.com/download/"
 LIB = "https://dxlib.xsrv.jp/DxLib/"
 PACKAGES = {
@@ -27,21 +25,8 @@ PACKAGES = {
         1237436416,
         "f544c8ec782921a64ffed4b41206aa3d6e16d0cf47c78a5bc26308ae0c2251ea",
     ),
-    DX: (LIB, 18683673, "5722eaa4b8e3c301a7e405dbf2b72d93bacf993f5f98b4aa14e4f27cb7ee8dfe"),
-    SOURCE: (LIB, 2919656, "857108a07345f53fec9cd99856cc518bf196dc7f2b0f707eb82fb34708056982"),
+    DX: (LIB, 6440081, "c7ad0a026f11b2c2078d8ea4a8d09147ec65af52de3391f16aba0fd2229257f4"),
 }
-AUXILIARY = (
-    "DxDrawFunc",
-    "DxUseCLib",
-    "libjpeg",
-    "libpng",
-    "libtheora_static",
-    "libtiff",
-    "ogg_static",
-    "vorbis_static",
-    "vorbisfile_static",
-    "zlib",
-)
 PLATFORM = ("kernel32", "user32", "gdi32", "shell32", "uuid", "advapi32")
 
 
@@ -69,7 +54,7 @@ def vendor_files(folder, download=False):
                     p.hardlink_to(partial)
                 except FileExistsError:
                     pass  # Another run populated the same cache. Validate its copy below.
-        require(p.is_file(), f"缺少 {p}，可用 --download 显式下载")
+        require(p.is_file(), f"缺少 {p}，可用 --download 尝试从官网获取，旧版补档可能已撤下")
         require(p.stat().st_size == size and file_hash(p) == expected, f"输入散列或长度不符 {p}")
         print(f"已核对 {leaf}", flush=True)
     return folder
@@ -87,46 +72,6 @@ def copy(src, dest):
     shutil.copyfile(src, dest)
 
 
-def vc8(iso, kit, stage, extract):
-    cab = stage / "vc8cab"
-    files = stage / "vc8bin"
-    extract(
-        iso,
-        cab,
-        "Setup/WinSDKCompiler-WinSDKCompiler_X86_VC8CppCompiler-common.0.cab",
-        "Setup/WinSDKCompiler-WinSDKCompiler_VC8CppHeaders-common.0.cab",
-        "Setup/WinSDK-WinSDK_BIN_VC8_Runtime_X86_CRT-common.0.cab",
-    )
-    require(len(list(cab.glob("*.cab"))) == 3, "Windows SDK 6.0 归档结构异常")
-    headers = stage / "vc8hdr"
-    for p in sorted(cab.glob("*.cab")):
-        extract(p, headers if "Headers" in p.name else files)
-    target = kit / "vc8/bin"
-    for name in (
-        "cl.exe",
-        "clui.dll",
-        "c1xx.dll",
-        "c1.dll",
-        "c2.dll",
-        "mspdb80.dll",
-        "mspdbcore.dll",
-        "msobj80.dll",
-        "cl.exe.config",
-    ):
-        src = single(files, re.escape(name.replace(".", "_")) + r"\..+")
-        copy(src, target / ("1033" if name.endswith("ui.dll") else "") / name)
-    for name in ("msvcr80.dll", "msvcp80.dll", "manifest"):
-        src = single(files, re.escape(name) + r"\.8\.0\.50727\.762\.98CB.+")
-        copy(src, target / ("Microsoft.VC80.CRT.manifest" if name == "manifest" else name))
-    for p in sorted(headers.iterdir()):
-        stem = p.name.split(".")[0]
-        # Exclude the two managed-only gcroot variants. No CLR headers are used.
-        if stem.lower() == "gcroot_h" or ("_" in stem and not stem.endswith(("_h", "_inl"))):
-            continue
-        name = re.sub(r"_(inl|h)$", r".\1", stem)
-        copy(p, kit / "vc8/include" / name)
-
-
 def engine(iso, kit, stage, extract):
     # WinSDK 6.0 x64 host MT also embeds manifests into Win32 executables.
     cab = "WinSDKWin32Tools-WinSDKWin32Tools-amd64.0.cab"
@@ -135,6 +80,8 @@ def engine(iso, kit, stage, extract):
     extract(mt / cab, mt, "mt_exe.*")
     copy(single(mt, r"mt_exe\..+"), kit / "sdk/bin/mt.exe")
     tools = {
+        "mspdb80.dll": "FL_mspdb71_dll_2_",
+        "mspdbsrv.exe": "FL_mspdbsrv_exe_",
         "vcbuild.exe": "FL_vsbuild_exe_",
         "vcbuild.dll": "FL_vcbuild_dll_",
         "1033/vcbuildui.dll": "FL_vcbuildui_dll_",
@@ -217,9 +164,6 @@ def vc9(iso, kit, stage, extract):
         if name == "msobj71.dll":
             name = "msobj80.dll"
         copy(p, target / name)
-    # Use the matching in-process Microsoft provider. This Wine prefix lacks
-    # the authenticated RPC service used by the MSPDBSRV front end.
-    copy(kit / "vc9/bin/mspdbcore.dll", kit / "vc9/bin/mspdb80.dll")
     extract(layers / "WinSDK_Build.exe", layers, "*Headers-common.*.cab", "*Libs_x86-common.0.cab")
     extract(layers / "WinSDK_Exp32Tools.exe", layers, "*.cab")
     headers = stage / "headers"
@@ -237,22 +181,6 @@ def vc9(iso, kit, stage, extract):
     extract(single(layers, r".+ExpressTools-common\.0\.cab"), libs, "rc_exe.*", "rcdll_dll.*")
     for name in ("rc.exe", "rcdll.dll"):
         copy(single(libs, name.replace(".", "_") + r"\..+"), kit / "sdk/bin" / name)
-
-
-def dxlib(downloads, kit, stage, extract):
-    # Valid only after the SFX hash has been checked. Never execute it.
-    archive = stage / "vc.7z"
-    archive.write_bytes((downloads / DX).read_bytes()[162816:])
-    base = "DxLib_VC/プロジェクトに追加すべきファイル_VC用/"
-    extract(archive, kit / "dx/lib", *[base + s + ".lib" for s in ("DxLib", *AUXILIARY)])
-    expected = "f373da712d67bdcb1fcd0f589ce9e4a307f2d53695e271a31d44c2ce57e07b85"
-    require(file_hash(kit / "dx/lib/DxLib.lib") == expected, "DxLib 3.13d x86 开发包不符")
-    with zipfile.ZipFile(downloads / SOURCE, metadata_encoding="cp932") as z:
-        for name in z.namelist():
-            if re.fullmatch(r"DxLibMake/(?:Windows/)?[a-zA-Z0-9_.-]+\.(?:cpp|h|inl)", name):
-                dest = kit / "dx/src" / name.removeprefix("DxLibMake/")
-                dest.parent.mkdir(exist_ok=True, parents=True)
-                dest.write_bytes(z.read(name))
 
 
 def prepare(archives, root, sevenzip=None, download=False):
@@ -278,10 +206,11 @@ def prepare(archives, root, sevenzip=None, download=False):
 
     with TemporaryDirectory(dir=kit) as scratch:
         work = Path(scratch)
-        vc8(downloads / SDK, kit, work, extract)
         vc9(downloads / VS, kit, work, extract)
         engine(downloads / SDK, kit, work, extract)
-        dxlib(downloads, kit, work, extract)
+        from solution import vendor_names
+        names = ["DxLibNoneModel_VC/" + n for n in vendor_names()]
+        extract(downloads / DX, kit / "dx", *names)
     dump(kit / "inputs.json", {leaf: info[2] for leaf, info in PACKAGES.items()})
     dump(kit / "files.json", inventory(kit))
     require(file_hash(kit / "files.json") == KIT_SHA256, "归档展开结果与已验证版本不符")
