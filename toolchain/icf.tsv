@@ -1,0 +1,64 @@
+kind	member	prefer	selection
+function	DxLib/DxBaseFunc	?CheckMultiByteString@DxLib@@YAHPBDHH@Z	all
+function	DxLib/DxGraphics	?Graphics_VertexBuffer_InitializeHandle@DxLib@@YAHPAUHANDLEINFO@1@@Z	all
+function	DxLib/DxGraphicsD3D9	?Graphics_Hardware_D3D9_Light_SetUse_PF@DxLib@@YAHH@Z	all
+function	DxLib/DxGraphicsD3D9	?Graphics_Hardware_D3D9_ShadowMap_DrawEnd_PF@DxLib@@YAHPAUSHADOWMAPDATA@1@@Z	only ?ErrorLogTerminate@DxLib@@YAHXZ ?InitializeMovieHandle@DxLib@@YAHPAUHANDLEINFO@1@@Z ?InitializeSoftImageHandle@DxLib@@YAHPAUHANDLEINFO@1@@Z ?InitializeSoftSoundHandle@DxLib@@YAHPAUHANDLEINFO@1@@Z ?Mask_InitializeHandle@DxLib@@YAHPAUHANDLEINFO@1@@Z
+function	DxLib/DxGraphicsWin	?Graphics_Hardware_SetDrawBright_PF@DxLib@@YAHHHH@Z	all
+function	DxLib/DxGraphicsWin	?Graphics_Hardware_VertexBuffer_Terminate_PF@DxLib@@YAHPAUVERTEXBUFFERHANDLEDATA@1@@Z	all
+function	DxLib/DxMovie	?CloseMovie@DxLib@@YAHH@Z	only ?DeleteFontToHandle@DxLib@@YAHH@Z
+function	DxLib/DxSound	?OnStreamEnd@SOUNDBUFFER_CALLBACK@DxLib@@UAGXXZ	all
+function	DxLib/DxSound	?OnLoopEnd@SOUNDBUFFER_CALLBACK@DxLib@@UAGXPAX@Z	all
+function	DxUseCLib/DxUseCLibOgg	?th_ov_info@@YAPAUvorbis_info@@PAUOggVorbis_File@@H@Z	all
+function	DxUseCLib/DxUseCLibOgg	?GetSoundConvertDestSize_Fast_OGG@@YAHPAUSOUNDCONV@DxLib@@@Z	all
+function	DxUseCLib/DxUseCLibOggWin	__ov_header_fseek_wrap	library
+function	DxUseCLib/DxUseCStrmBaseFilter	?D_CopyMediaType@@YGJPAVD_AM_MEDIA_TYPE@@PBV1@@Z	all
+function	DxUseCLib/DxUseCStrmBaseFilter	?GetSetupData@D_CBaseFilter@@UAEPAUtagD_AMOVIESETUP_FILTER@@XZ	except ?OnStartStreaming@D_CBaseRenderer@@UAEJXZ ?OnStopStreaming@D_CBaseRenderer@@UAEJXZ ?getNumPreferredPenetrationDirections@D_btConvexInternalShape@@UBEHXZ libtiff/tif_win32!__tiffDummyMapProc
+function	DxUseCLib/DxUseCStrmBaseFilter	?OnWaitStart@D_CBaseRenderer@@UAEXXZ	except ?OnWaitEnd@D_CBaseRenderer@@UAEXXZ ?PrepareRender@D_CBaseRenderer@@UAEXXZ _init_mem_destination _init_mem_source _term_source libtiff/tif_win32!__tiffDummyUnmapProc
+function	DxUseCLib/DxUseCStrmBaseFilter	?GetPinCount@D_CBaseRenderer@@UAEHXZ	member
+function	DxUseCLib/DxUseCStrmBaseFilter	?OnRenderStart@D_CBaseRenderer@@UAEXPAVD_IMediaSample@@@Z	all
+function	DxUseCLib/DxUseCStrmBaseFilter	??1D_CRendererInputPin@@UAE@XZ	except ??1D_CTransformInputPin@@UAE@XZ
+function	DxUseCLib/DxUseCStrmBaseFilter	?QueryInterface@D_CPosPassThru@@UAGJABU_GUID@@PAPAX@Z	all
+function	DxUseCLib/DxUseCStrmBaseFilter	?AddRef@D_CPosPassThru@@UAGKXZ	all
+function	DxUseCLib/DxUseCStrmBaseFilter	?Release@D_CPosPassThru@@UAGKXZ	all
+function	DxUseCLib/DxUseCStrmBaseFilter	?Run@D_CBasePin@@UAEJ_J@Z	except ?CompleteConnect@D_CTransformFilter@@UAEJW4tagD_PIN_DIRECTION@@PAVD_IPin@@@Z
+function	DxUseCLib/DxUseCStrmBaseFilter	?GetHeadPositionI@D_CBaseList@@QBEPAU__D_POSITION@@XZ	all
+function	DxUseCLib/DxUseCStrmBaseFilter	?AddRef@D_CWavDestFilter@@UAGKXZ	all
+function	DxUseCLib/DxUseCStrmBaseFilter	??1?$D_CGenericList@VD_CAsyncRequest@@@@QAE@XZ	all
+function	DxUseCLib/DxUseCStrmBaseFilter	?QueryInterface@D_CBaseAllocator@@UAGJABU_GUID@@PAPAX@Z	all
+function	DxUseCLib/DxUseCStrmBaseFilter	?Release@D_CBaseAllocator@@UAGKXZ	all
+function	DxUseCLib/DxUseCStrmBaseFilter	??_GD_CTransInPlaceInputPin@@UAEPAXI@Z	all
+function	DxUseCLib/DxUseCStrmBaseFilter	??_GD_CTransInPlaceOutputPin@@UAEPAXI@Z	all
+function	DxUseCLib/DxUseCStrmBaseFilter	?GetMediaType@D_CTransInPlaceFilter@@UAEJHPAVD_CMediaType@@@Z	all
+function	DxUseCLib/DxUseCStrmBaseFilter	?Register@D_CMemReader@@UAGJXZ	except ?Unregister@D_CMemReader@@UAGJXZ
+function	DxUseCLib/DxUseCStrmBaseFilter	?QueryInterface@D_CBaseInputPin@@W3AGJABU_GUID@@PAPAX@Z	all
+function	DxUseCLib/DxUseCStrmBaseFilter	?AddRef@D_CBaseInputPin@@W3AGKXZ	all
+function	DxUseCLib/DxUseCStrmBaseFilter	?Release@D_CBaseInputPin@@W3AGKXZ	all
+function	libjpeg/jmemansi	_jpeg_get_small	all
+function	libjpeg/jmemansi	_jpeg_free_small	all
+function	libtiff/tif_dir	__TIFFsetDoubleArray	all
+function	libtiff/tif_dirread	_TIFFReadDirEntryCheckRangeLongSshort	all
+function	libtiff/tif_dirread	_TIFFReadDirEntryCheckRangeLong8Sbyte	all
+function	libtiff/tif_dirread	_TIFFReadDirEntryCheckRangeLong8Slong	all
+function	libtiff/tif_dirread	__TIFFFillStriles	library
+function	vorbis_static/block	_ilog2	only vorbis_static/floor1!_ilog2
+function	vorbis_static/codebook	_bitreverse	all
+function	vorbis_static/res0	_ilog	only _ilog
+function	vorbis_static/vorbisfile	__decode_clear	all
+function	vorbis_static/vorbisfile	__make_decode_ready	all
+exception	DxUseCLib/DxUseCStrmBaseFilter	?GetMediaPositionInterface@D_CBaseRenderer@@UAEJABU_GUID@@PAPAX@Z	only ?Alloc@D_CMemAllocator@@MAEJXZ
+exception	DxUseCLib/DxUseCStrmBaseFilter	?EndOfStream@D_CRendererInputPin@@UAGJXZ	only ?Pause@D_CTransformFilter@@UAGJXZ ?Stop@D_CTransformFilter@@UAGJXZ
+exception	DxUseCLib/DxUseCStrmBaseFilter	?GetAllocator@D_CBaseInputPin@@UAGJPAPAVD_IMemAllocator@@@Z	except ?NotifyAllocator@D_CBaseInputPin@@UAGJPAVD_IMemAllocator@@H@Z
+exception	DxUseCLib/DxUseCStrmBaseFilter	?ReceiveConnection@D_CBasePin@@UAGJPAVD_IPin@@PBVD_AM_MEDIA_TYPE@@@Z	except ?Disconnect@D_CBasePin@@UAGJXZ
+exception	DxUseCLib/DxUseCStrmBaseFilter	?Skip@D_CEnumMediaTypes@@UAGJK@Z	all
+exception	DxUseCLib/DxUseCStrmBaseFilter	?Clone@D_CEnumPins@@UAGJPAPAVD_IEnumPins@@@Z	all
+exception	DxUseCLib/DxUseCStrmBaseFilter	?CreateInstance@D_CWavDestFilter@@SGPAVD_CUnknown@@PAUIUnknown@@PAJ@Z	only ?CreateInstance@D_CMemStream@@SGPAVD_CUnknown@@PAE_JK@Z ?CreateInstance@D_CSampleGrabber@@SGPAVD_CUnknown@@PAUIUnknown@@PAJ@Z
+exception	DxUseCLib/DxUseCStrmBaseFilter	?Alloc@D_CSampleGrabberAllocator@@UAEJXZ	except ?OnDisplayChange@D_CBaseRenderer@@QAEHXZ ?SendRepaint@D_CBaseRenderer@@QAEXXZ
+vtable	DxUseCLib/DxUseCStrmBaseFilter	??_7D_IQualProp@@6B@	all
+vtable	DxUseCLib/DxUseCStrmBaseFilter	??_7D_IAMovieSetup@@6B@	all
+vtable	DxUseCLib/DxUseCStrmBaseFilter	??_7D_CPosPassThru@@6BD_IMediaPosition@@@	all
+vtable	DxUseCLib/DxUseCStrmBaseFilter	??_7D_CWavDestFilter@@6BD_IBaseFilter@@@	all
+vtable	DxUseCLib/DxUseCStrmBaseFilter	??_7D_IMemAllocatorCallbackTemp@@6B@	all
+vtable	DxUseCLib/DxUseCStrmBaseFilter	??_7D_CTransInPlaceInputPin@@6BD_IQualityControl@@@	all
+vtable	DxUseCLib/DxUseCStrmBaseFilter	??_7D_CTransInPlaceOutputPin@@6BD_IQualityControl@@@	all
+vtable	DxUseCLib/DxUseCStrmBaseFilter	??_7D_IGrabberSample@@6B@	all
+vtable	DxUseCLib/DxUseCStrmBaseFilter	??_7D_CMemReader@@6BD_IBaseFilter@@@	all
