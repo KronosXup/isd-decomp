@@ -222,6 +222,22 @@ int stepFrame() {
     return 0;
 }
 
+
+
+
+void moveBossTo(int start, int duration, double x, double y) {
+    if (boss.frame == start) {
+        double direction = directionAngle(x - boss.x, y - boss.y);
+        double speed = pow(pow(x - boss.x, 2.) + pow(y - boss.y, 2.), 0.5) / duration;
+        boss.dx = cos(direction) * speed;
+        boss.dy = sin(direction) * speed;
+    }
+    if (boss.frame < start + duration && boss.frame >= start) {
+        boss.x += boss.dx;
+        boss.y += boss.dy;
+    }
+}
+
 void Clock() {
     int wait = 0;
     if (timerSlot == 0) {

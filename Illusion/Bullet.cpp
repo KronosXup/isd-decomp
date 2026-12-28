@@ -2,6 +2,11 @@
 
 static double aimBullet(int i);
 
+
+
+
+static __forceinline double aimBullet(int i);
+
 void moveBullet(int i) {
     switch (bullets[i].motion) {
         case 1: {
@@ -731,6 +736,10 @@ void moveBullet(int i) {
         bullets[i] = emptyBullet;
 }
 
+static __forceinline double aimBullet(int i) {
+    return atan2(runData.y - bullets[i].y, runData.x - bullets[i].x);
+}
+
 void moveLaser(int i) {
     const int age = lasers[i].age;
     if (age >= 16) {
@@ -837,8 +846,4 @@ void moveLaser(int i) {
     ++lasers[i].age;
     if (lasers[i].x < -32. || lasers[i].x > 480. || lasers[i].y < -48. || lasers[i].y > 528.)
         lasers[i].active = 0;
-}
-
-static __forceinline double aimBullet(int i) {
-    return atan2(runData.y - bullets[i].y, runData.x - bullets[i].x);
 }

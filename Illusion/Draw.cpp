@@ -1,62 +1,10 @@
 #include "GV.h"
 
-static double point(double x, double r, double a, bool h) {
-    const double dist = r, angle = a;
-    return x + dist * (h ? cos(angle) : sin(angle));
-}
 
-int comboColor(int color) {
-    switch (color) {
-        case 0:
-            return SetDrawBright(255, 0, 0);
-        case 1:
-            return SetDrawBright(224, 128, 64);
-        case 2:
-            return SetDrawBright(255, 255, 0);
-        case 3:
-            return SetDrawBright(32, 192, 64);
-        case 4:
-            return SetDrawBright(64, 64, 192);
-        case 5:
-            return SetDrawBright(64, 192, 192);
-        case 6:
-            return SetDrawBright(160, 64, 192);
-        default:
-            return SetDrawBright(255, 255, 255);
-    }
-}
 
-int scoreColor(int color) {
-    switch (color) {
-        case 0:
-            return GetColor(255, 0, 0);
-        case 1:
-            return GetColor(224, 128, 64);
-        case 2:
-            return GetColor(255, 255, 0);
-        case 3:
-            return GetColor(32, 192, 64);
-        case 4:
-            return GetColor(64, 64, 192);
-        case 5:
-            return GetColor(64, 192, 192);
-        case 6:
-            return GetColor(160, 64, 192);
-        default:
-            return GetColor(255, 255, 255);
-    }
-}
 
-void drawCursor(int t, double x, double y, double size) {
-    if (t % 32 < 8)
-        DrawRotaGraphF(float(x), float(y), size, 0., cursorFrames[t / 2 % 4], 1, 0);
-    else if (t % 32 < 16)
-        DrawRotaGraphF(float(x), float(y), size, 0., cursorFrames[3 - t / 2 % 4], 1, 1);
-    else if (t % 32 < 24)
-        DrawRotaGraphF(float(x), float(y), size, 0., cursorFrames[t / 2 % 4], 1, 1);
-    else
-        DrawRotaGraphF(float(x), float(y), size, 0., cursorFrames[3 - t / 2 % 4], 1, 0);
-}
+
+
 
 void RenderGame() {
     char& watching = playbackState.watching;
@@ -1000,4 +948,58 @@ void RenderGame() {
     if (watching)
         DrawStringToHandle(2, 464, "[Ctrl]キーで高速再生が出来ます。", GetColor(255, 255, 255), font14, 0, 0);
     DisplayFps();
+}
+
+
+int scoreColor(int color) {
+    switch (color) {
+        case 0:
+            return GetColor(255, 0, 0);
+        case 1:
+            return GetColor(224, 128, 64);
+        case 2:
+            return GetColor(255, 255, 0);
+        case 3:
+            return GetColor(32, 192, 64);
+        case 4:
+            return GetColor(64, 64, 192);
+        case 5:
+            return GetColor(64, 192, 192);
+        case 6:
+            return GetColor(160, 64, 192);
+        default:
+            return GetColor(255, 255, 255);
+    }
+}
+
+void drawCursor(int t, double x, double y, double size) {
+    if (t % 32 < 8)
+        DrawRotaGraphF(float(x), float(y), size, 0., cursorFrames[t / 2 % 4], 1, 0);
+    else if (t % 32 < 16)
+        DrawRotaGraphF(float(x), float(y), size, 0., cursorFrames[3 - t / 2 % 4], 1, 1);
+    else if (t % 32 < 24)
+        DrawRotaGraphF(float(x), float(y), size, 0., cursorFrames[t / 2 % 4], 1, 1);
+    else
+        DrawRotaGraphF(float(x), float(y), size, 0., cursorFrames[3 - t / 2 % 4], 1, 0);
+}
+
+int comboColor(int color) {
+    switch (color) {
+        case 0:
+            return SetDrawBright(255, 0, 0);
+        case 1:
+            return SetDrawBright(224, 128, 64);
+        case 2:
+            return SetDrawBright(255, 255, 0);
+        case 3:
+            return SetDrawBright(32, 192, 64);
+        case 4:
+            return SetDrawBright(64, 64, 192);
+        case 5:
+            return SetDrawBright(64, 192, 192);
+        case 6:
+            return SetDrawBright(160, 64, 192);
+        default:
+            return SetDrawBright(255, 255, 255);
+    }
 }

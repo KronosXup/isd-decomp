@@ -31,6 +31,19 @@ void drawScore(int x, int y, Points value, bool pad, int separator) {
     }
 }
 
+
+void addScore(Points value) {
+    const Points carry = 1000000000000000000ui64, top = 9999999999999999990ui64;
+    Points v = runData.score + value;
+    if (v > top)
+        v = top;
+    runData.score = v;
+    while (runData.score >= carry) {
+        ++runData.high;
+        runData.score -= carry;
+    }
+}
+
 void drawRepeatedDigit(int count, int spacing, int digit) {
     display.digitX = display.hudX + 30;
     for (int i = 0; i < count; ++i) {
@@ -78,17 +91,6 @@ void drawNumber(int x, int y, Points value) {
     }
 }
 
-void addScore(Points value) {
-    const Points carry = 1000000000000000000ui64, top = 9999999999999999990ui64;
-    Points v = runData.score + value;
-    if (v > top)
-        v = top;
-    runData.score = v;
-    while (runData.score >= carry) {
-        ++runData.high;
-        runData.score -= carry;
-    }
-}
 
 void updateScore() {
     const Points carry = 1000000000000000000ui64, top = 9999999999999999990ui64;

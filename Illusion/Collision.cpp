@@ -1,5 +1,7 @@
 #include "GV.h"
 
+
+
 void simulateField() {
     int i, j, k, enemy;
     int target = -1, awards = 0;

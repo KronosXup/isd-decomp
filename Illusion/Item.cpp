@@ -129,7 +129,7 @@ void advanceItems() {
                 items[i].flag = 0;
             }
             if (items[i].attract) {
-                items[i].heading = atan2(runData.y - items[i].y, runData.x - items[i].x);
+                items[i].heading = directionAngle(runData.x - items[i].x, runData.y - items[i].y);
                 items[i].x += cos(items[i].heading) * items[i].speed;
                 items[i].y += sin(items[i].heading) * items[i].speed;
             } else {

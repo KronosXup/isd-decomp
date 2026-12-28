@@ -14,10 +14,16 @@ double distanceBetween(double x, double y, double tx, double ty) {
     return pow(pow(tx - x, 2.0) + pow(ty - y, 2.0), 0.5);
 }
 
+double point(double x, double r, double a, bool h) {
+    const double dist = r, angle = a;
+    return x + dist * (h ? cos(angle) : sin(angle));
+}
+
+
 double stepToward(char horizontal, int duration, double x, double y, double tx, double ty) {
     const double dx = tx - x, dy = ty - y;
     const double speed = pow(pow(dy, 2.0) + pow(dx, 2.0), 0.5) / duration;
-    const double angle = atan2(dy, dx);
+    const double angle = directionAngle(dx, dy);
     if (horizontal == 1)
         return cos(angle) * speed;
     return sin(angle) * speed;

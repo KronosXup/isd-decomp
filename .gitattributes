@@ -5,3 +5,4 @@
 /Illusion/*.h -text whitespace=cr-at-eol
 /Illusion/*.vcproj -text whitespace=cr-at-eol
 /Illusion/*.rc -text whitespace=cr-at-eol
+/toolchain/game-order.txt -text whitespace=cr-at-eol

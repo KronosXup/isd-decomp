@@ -144,6 +144,8 @@ void bossRoam(int delay);
 // BossShot.cpp
 void bossVolley();
 
+double point(double x, double r, double a, bool h);
+
 static double directionAngle(double dx, double dy) {
     return atan2(dy, dx);
 }

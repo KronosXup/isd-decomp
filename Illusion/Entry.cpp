@@ -1,5 +1,7 @@
 #include "GV.h"
 
+
+
 int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR commandLine, int show) {
     if (Setup() == -1)
         return -1;

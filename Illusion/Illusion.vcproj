@@ -8,7 +8,7 @@
 			<Tool Name="VCCLCompilerTool"
 				AdditionalIncludeDirectories="..\DxLib"
 				Optimization="2" WholeProgramOptimization="true" EnableIntrinsicFunctions="true"
-				PreprocessorDefinitions="WIN32;NDEBUG;_WINDOWS;_MBCS;_CRT_SECURE_NO_WARNINGS;DX_NON_MODEL;DX_NON_BULLET_PHYSICS"
+				PreprocessorDefinitions="WIN32;NDEBUG;_WINDOWS;_MBCS;_CRT_SECURE_NO_WARNINGS"
 				RuntimeLibrary="0" EnableFunctionLevelLinking="true" UsePrecompiledHeader="0"
 				WarningLevel="3" DebugInformationFormat="3"/>
 			<Tool Name="VCResourceCompilerTool"/>
@@ -17,7 +17,7 @@
 				AdditionalDependencies="kernel32.lib user32.lib gdi32.lib shell32.lib DxDrawFunc.lib DxLib.lib DxUseCLib.lib libjpeg.lib libpng.lib libtheora_static.lib libtiff.lib ogg_static.lib vorbis_static.lib"
 				LinkTimeCodeGeneration="1" LinkIncremental="1" GenerateDebugInformation="true" GenerateMapFile="true" MapFileName="$(OutDir)\Illusion.map"
 				SubSystem="2" OptimizeReferences="2" EnableCOMDATFolding="2" TargetMachine="1"
-				SetChecksum="true" GenerateManifest="true"/>
+				SetChecksum="true" GenerateManifest="true" AdditionalOptions="/ORDER:@E:\order.txt"/>
 			<Tool Name="VCManifestTool"/>
 		</Configuration>
 	</Configurations>

@@ -10,17 +10,6 @@ static void beginPhase(int hp, int drop, int seconds, short spell) {
     boss.capture = spell > 0;
 }
 
-void setBossPhase(short phases, double x, double y, int kind) {
-    boss.x = x;
-    boss.phase = phases + 1;
-    boss.hp = 0;
-    boss.kind = kind - 1;
-    boss.y = y;
-    boss.maxHP = 0;
-    boss.phaseFlag = 0;
-    boss.time = 0;
-    boss.spell = 0;
-}
 
 void startBoss(char id) {
     boss.id = id;
@@ -719,6 +708,19 @@ const char* spellName(short spell, bool alternate) {
     }
 }
 
+void setBossPhase(short phases, double x, double y, int kind) {
+    boss.x = x;
+    boss.phase = phases + 1;
+    boss.hp = 0;
+    boss.kind = kind - 1;
+    boss.y = y;
+    boss.maxHP = 0;
+    boss.phaseFlag = 0;
+    boss.time = 0;
+    boss.spell = 0;
+}
+
+
 void drawSpellBanner() {
     const char* name = spellName(boss.spell, runData.difficulty == 2);
     int color = boss.capture ? GetColor(255, 225, 225) : GetColor(192, 96, 96);
@@ -732,18 +734,6 @@ void drawSpellBanner() {
     DrawLine(368, 56, 412, 56, GetColor(gray, gray, gray), 1);
 }
 
-void moveBossTo(int start, int duration, double x, double y) {
-    if (boss.frame == start) {
-        double direction = directionAngle(x - boss.x, y - boss.y);
-        double speed = pow(pow(x - boss.x, 2.) + pow(y - boss.y, 2.), 0.5) / duration;
-        boss.dx = cos(direction) * speed;
-        boss.dy = sin(direction) * speed;
-    }
-    if (boss.frame < start + duration && boss.frame >= start) {
-        boss.x += boss.dx;
-        boss.y += boss.dy;
-    }
-}
 
 void bossRoam(int delay) {
     if (boss.frame < delay)
