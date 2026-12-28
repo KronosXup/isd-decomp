@@ -1,0 +1,7 @@
+# VC9 reads these bytes as CP932. Preserve the CRLFs on every host.
+* text=auto eol=lf
+/Illusion.sln -text whitespace=cr-at-eol
+/Illusion/*.cpp -text whitespace=cr-at-eol
+/Illusion/*.h -text whitespace=cr-at-eol
+/Illusion/*.vcproj -text whitespace=cr-at-eol
+/Illusion/*.rc -text whitespace=cr-at-eol

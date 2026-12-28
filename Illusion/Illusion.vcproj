@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="shift_jis"?>
+<VisualStudioProject ProjectType="Visual C++" Version="9.00" Name="Illusion" ProjectGUID="{EBD551B1-3700-4851-B354-655A97E8B7A7}" RootNamespace="Illusion" Keyword="Win32Proj" TargetFrameworkVersion="196613">
+	<Platforms><Platform Name="Win32"/></Platforms>
+	<ToolFiles/>
+	<Configurations>
+		<Configuration Name="Release|Win32" OutputDirectory="$(SolutionDir)$(ConfigurationName)" IntermediateDirectory="$(ConfigurationName)" ConfigurationType="1" CharacterSet="2" WholeProgramOptimization="1">
+			<Tool Name="VCPreBuildEventTool"/>
+			<Tool Name="VCCLCompilerTool"
+				AdditionalIncludeDirectories="..\DxLib"
+				Optimization="2" WholeProgramOptimization="true" EnableIntrinsicFunctions="true"
+				PreprocessorDefinitions="WIN32;NDEBUG;_WINDOWS;_MBCS;_CRT_SECURE_NO_WARNINGS;DX_NON_MODEL;DX_NON_BULLET_PHYSICS"
+				RuntimeLibrary="0" EnableFunctionLevelLinking="true" UsePrecompiledHeader="0"
+				WarningLevel="3" DebugInformationFormat="3"/>
+			<Tool Name="VCResourceCompilerTool"/>
+			<Tool Name="VCLinkerTool"
+				AdditionalLibraryDirectories="..\DxLib"
+				AdditionalDependencies="kernel32.lib user32.lib gdi32.lib shell32.lib DxDrawFunc.lib DxLib.lib DxUseCLib.lib libjpeg.lib libpng.lib libtheora_static.lib libtiff.lib ogg_static.lib vorbis_static.lib"
+				LinkTimeCodeGeneration="1" LinkIncremental="1" GenerateDebugInformation="true" GenerateMapFile="true" MapFileName="$(OutDir)\Illusion.map"
+				SubSystem="2" OptimizeReferences="2" EnableCOMDATFolding="2" TargetMachine="1"
+				SetChecksum="true" GenerateManifest="true"/>
+			<Tool Name="VCManifestTool"/>
+		</Configuration>
+	</Configurations>
+	<References/>
+	<Files>
+		<Filter Name="Source Files" Filter="cpp;c;cxx;def;odl;idl;hpj;bat;asm;asmx">
+			<File RelativePath=".\Main.cpp"/>
+			<File RelativePath=".\Entry.cpp"/>
+			<File RelativePath=".\Bullet.cpp"/>
+			<File RelativePath=".\Enemy.cpp"/>
+			<File RelativePath=".\EnemyShot.cpp"/>
+			<File RelativePath=".\Draw.cpp"/>
+			<File RelativePath=".\Collision.cpp"/>
+			<File RelativePath=".\Stage.cpp"/>
+			<File RelativePath=".\Menu.cpp"/>
+			<File RelativePath=".\Score.cpp"/>
+			<File RelativePath=".\Input.cpp"/>
+			<File RelativePath=".\Player.cpp"/>
+			<File RelativePath=".\Item.cpp"/>
+			<File RelativePath=".\File.cpp"/>
+			<File RelativePath=".\Math.cpp"/>
+			<File RelativePath=".\System.cpp"/>
+			<File RelativePath=".\Boss.cpp"/>
+			<File RelativePath=".\BossShot.cpp"/>
+		</Filter>
+		<Filter Name="Header Files" Filter="h;hpp;hxx;hm;inl;inc;xsd">
+			<File RelativePath=".\GV.h"/>
+			<File RelativePath=".\define.h"/>
+			<File RelativePath=".\struct.h"/>
+			<File RelativePath=".\function.h"/>
+		</Filter>
+		<Filter Name="Resource Files" Filter="rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms">
+			<File RelativePath=".\Illusion.rc"/>
+			<File RelativePath=".\Illusion.ico"/>
+		</Filter>
+	</Files>
+	<Globals/>
+</VisualStudioProject>
