@@ -38,7 +38,7 @@ FILES = {
     "windows": "build.cmd build.ps1 Capture.cs sxs.config",
     "docs": "history.md order.md behavior.md",
     "evidence": """
-        runs.tsv fields.tsv trials.tsv replay.tsv accepted.json
+        runs.tsv fields.tsv trials.tsv replay.tsv accepted.json wine-pdb.json
         solution.sha256 build.md dx.tsv functions.tsv globals.tsv literals.tsv phase13.md phase13.tsv strings.tsv text.tsv units.md
     """,
 }

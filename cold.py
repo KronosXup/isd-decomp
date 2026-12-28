@@ -97,7 +97,7 @@ def isolated(kit, project, out):
             "reference_mounted": False,
             "network": False,
             "sound_device": False,
-            "wine_pdb_provider": "VC9 SP1 mspdbcore.dll as mspdb80.dll in the temporary prefix",
+            "wine_pdb_provider": "VC9 SP1 mspdb80.dll and mspdbsrv.exe, unmodified",
         },
     )
 

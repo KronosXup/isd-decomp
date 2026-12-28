@@ -1,0 +1,217 @@
+{
+  "tools": {
+    "cl.exe": "2954bed141f2f283e3109b2187406704a2d5cb6378cb3074f1b09bc5045d65c1",
+    "link.exe": "db188969504987decffb77e15f64f1b7eb94215cea12aa6cd7901510bb21e804",
+    "mspdb80.dll": "7d670ee637290dc122b25e4ccbc86efc601563f23731f3b6d8304e68ea2b0d6a",
+    "mspdbcore.dll": "dcf0632b0fb4cc7219abbb5032a0c7f2e5f807b5e6a5156d499bb9b1273a85b0",
+    "mspdbsrv.exe": "4836c30aea8545d9a35fba49436fb2e5d7ffed00b75d87c1fbd6f0f89b928375"
+  },
+  "environment": {
+    "worker": {
+      "build.py": "3e209001ba1c2db679a68e52cac9d18cb64c16e42cf48675dcdd775c76f6d13f",
+      "tools/shared.py": "dd52ba148a006db520bfa40c482c25d1f43b7dbdeb67b5344914b23360d570ec",
+      "tools/solution.py": "c727eb57c5fb60261b99bd4016ac1816fdcb9fb84d8a577261d3179b7bc5c011",
+      "tools/vs2008.py": "1b3862f24507c171eeecd8ca5625bf9733ed8fa43ec223660b8588bca4254eb7",
+      "tools/winbuild.py": "54663f9c03deaf000ee237f3820e19744dc6637d64fcdac584a1bbd9fb617312",
+      "evidence/solution.sha256": "e308c786a27fdf83631271f288918191a14ef91c448546defdf9d275fcdd2b33",
+      "toolchain/game-order.txt": "2e1de94df59f98b3adafda54324bd892a26b9e225a574021f7b9463f85c007d9"
+    },
+    "reference_mounted": false,
+    "network": false,
+    "sound_device": false,
+    "wine_pdb_provider": "VC9 SP1 mspdb80.dll and mspdbsrv.exe, unmodified"
+  },
+  "stages": {
+    "link": {
+      "size": 2767360,
+      "sha256": "ce22e82ce3b38a2e1393f83d0fa51948403c9ed312cc19b8436f81c69c972c25",
+      "different_positions": 85474,
+      "first_difference": 264,
+      "equal": false,
+      "ignored_ranges": []
+    },
+    "native": {
+      "size": 2767872,
+      "sha256": "ba67bdf3fae3d7f1cbbd96ee7739381aa812c513be6863336e80da50322ca660",
+      "different_positions": 36,
+      "first_difference": 264,
+      "equal": false,
+      "ignored_ranges": []
+    },
+    "release": {
+      "size": 2767872,
+      "sha256": "bf2f972be20f07c84e17aaa3be82bed1e637eb201349e6adf88ea9ce91ca57d6",
+      "different_positions": 0,
+      "first_difference": null,
+      "equal": true,
+      "ignored_ranges": []
+    },
+    "identity5": {
+      "size": 2767872,
+      "sha256": "cd29587d8a4d52b579ffd9f26c9f1a3e559fd1266f30277537556d2085ea4b92",
+      "different_positions": 9,
+      "first_difference": 344,
+      "equal": false,
+      "ignored_ranges": []
+    }
+  },
+  "sections": {
+    "headers": {
+      "size": 1024,
+      "sha256": "20a75d78144c1565a7b24b3994408f49c9fca9fe733d7b66773097af58dec975",
+      "different_positions": 8,
+      "first_difference": 264,
+      "equal": false,
+      "ignored_ranges": []
+    },
+    ".text": {
+      "size": 2105856,
+      "sha256": "44c467276cba3fd4487adcd2c0cb8b4d7a0f962458811f3884157dece6ac9a60",
+      "different_positions": 0,
+      "first_difference": null,
+      "equal": true,
+      "ignored_ranges": []
+    },
+    ".rdata": {
+      "size": 418304,
+      "sha256": "3a7e91204c55ee979847eb0e2e206bf0a347f33082e81099c1e6358a7d82c6ee",
+      "different_positions": 22,
+      "first_difference": 996,
+      "equal": false,
+      "ignored_ranges": []
+    },
+    ".data": {
+      "size": 117248,
+      "sha256": "7d5d29903cee8f0098a6bffaea5396f43e954a872b483eade57c1f606d4f444e",
+      "different_positions": 0,
+      "first_difference": null,
+      "equal": true,
+      "ignored_ranges": []
+    },
+    ".rsrc": {
+      "size": 5120,
+      "sha256": "485610a6b21da9c5d8886c75ac2781428645497d3d199fc6c40bee443e0fe800",
+      "different_positions": 6,
+      "first_difference": 192,
+      "equal": false,
+      "ignored_ranges": []
+    },
+    ".reloc": {
+      "size": 120320,
+      "sha256": "672ebc9a32bfb4e102e3a19545bfb20537a7ef9c06debca4098f7d3fa7c991f4",
+      "different_positions": 0,
+      "first_difference": null,
+      "equal": true,
+      "ignored_ranges": []
+    }
+  },
+  "normalization": {
+    "native_sha256": "ba67bdf3fae3d7f1cbbd96ee7739381aa812c513be6863336e80da50322ca660",
+    "final_sha256": "bf2f972be20f07c84e17aaa3be82bed1e637eb201349e6adf88ea9ce91ca57d6",
+    "fields": [
+      {
+        "field": ".rsrc.VirtualSize",
+        "offset": 632,
+        "size": 4,
+        "before": "00200000",
+        "after": "00130000"
+      },
+      {
+        "field": "ICON.CodePage",
+        "offset": 2642624,
+        "size": 4,
+        "before": "00000000",
+        "after": "e4040000"
+      },
+      {
+        "field": "GROUP_ICON.CodePage",
+        "offset": 2642640,
+        "size": 4,
+        "before": "00000000",
+        "after": "e4040000"
+      },
+      {
+        "field": "MANIFEST.CodePage",
+        "offset": 2642656,
+        "size": 4,
+        "before": "00000000",
+        "after": "e4040000"
+      },
+      {
+        "field": "COFF.TimeDateStamp",
+        "offset": 264,
+        "size": 4,
+        "before": "4df0326b",
+        "after": "ea5aa954"
+      },
+      {
+        "field": "Debug.TimeDateStamp",
+        "offset": 2107876,
+        "size": 4,
+        "before": "4df0326b",
+        "after": "ea5aa954"
+      },
+      {
+        "field": "CodeView.GUID",
+        "offset": 2515140,
+        "size": 16,
+        "before": "69a256831cd99149afdd3951d10096a9",
+        "after": "bb9fdc1c35f4d84fa96b111f6286e133"
+      },
+      {
+        "field": "CodeView.Age",
+        "offset": 2515156,
+        "size": 4,
+        "before": "01000000",
+        "after": "02020000"
+      },
+      {
+        "field": "OptionalHeader.CheckSum",
+        "offset": 344,
+        "size": 4,
+        "before": "1c662a00",
+        "after": "d4352b00"
+      }
+    ],
+    "changed_offsets": [
+      264,
+      265,
+      266,
+      267,
+      344,
+      345,
+      346,
+      633,
+      2107876,
+      2107877,
+      2107878,
+      2107879,
+      2515140,
+      2515141,
+      2515142,
+      2515143,
+      2515144,
+      2515145,
+      2515146,
+      2515147,
+      2515148,
+      2515149,
+      2515150,
+      2515151,
+      2515152,
+      2515153,
+      2515154,
+      2515155,
+      2515156,
+      2515157,
+      2642624,
+      2642625,
+      2642640,
+      2642641,
+      2642656,
+      2642657
+    ]
+  },
+  "matched_functions": 101,
+  "library_blocks": 3906
+}

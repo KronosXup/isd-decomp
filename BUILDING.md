@@ -6,7 +6,7 @@
 
 原版请自备 `ISD_v130.zip`。参照是其中唯一的 `ISD_v130/Illusion.exe`，长度 2,767,872，SHA-256 为 `bf2f972be20f07c84e17aaa3be82bed1e637eb201349e6adf88ea9ce91ca57d6`。构建准备只提取其图标，原版程序不作为可执行输入。图标由编号 100 的组及一份图像重建，所得 ICO 为 4,286 字节，SHA-256 为 `730cda7a75019d6cc49048a109a9da01b32e9f51f28bcc8972384d56881512fb`。
 
-用系统 `/usr` 下的 Python 3.11 或更新版本创建虚拟环境。需要 7-Zip 的 `7zz` 或 `7z` 和对 UDF、CAB、7z 的读取支持。Wine 路线另需可启动 32 位 Windows 程序的 Wine、wineserver、Bubblewrap 和带 ja_JP 数据的 localedef。实测为 x86-64 Linux，使用系统 Python 3.14 与 pefile 2024.8.26。
+用系统 `/usr` 下的 Python 3.11 或更新版本创建虚拟环境。需要 7-Zip 的 `7zz` 或 `7z` 和对 UDF、CAB、7z 的读取支持。Wine 路线另需可启动 32 位 Windows 程序的 Wine、wineboot、wineserver、Bubblewrap 和带 ja_JP 数据的 localedef。实测为 x86-64 Linux，使用系统 Python 3.14 与 pefile 2024.8.26。
 
 ```bash
 python3 -m venv .venv
@@ -39,7 +39,7 @@ run=.local/first
 2. [solution.py](tools/solution.py) 对照[45 项清单](evidence/solution.sha256)，从项目文本和原厂库生成 VS2008 工程。源码按 CP932 与 CRLF 存储。不要用自动转码或统一换行的工具覆盖。
 3. [cold.py](cold.py) 以只读方式映射编译器、工程、排序表和少量构建脚本，运行全新的隔离 Wine 前缀。原包、参照程序、历史 OBJ、构建结果与用户主目录不挂载。虚拟 E 盘只在这次编译中存在。另一个临时目录解压工程 ZIP，重新编译一次。两次不共用 PDB、OBJ 或前缀。
 4. [vs2008.py](tools/vs2008.py) 调用 VCBuild，观察并保留 MT 嵌入清单前的 LINK 输出。额外的 `/debugtype:cv,fixup` 和 `/ltcgout:Release\Illusion.obj` 让核验程序能检查引用和编译器结果。`/ORDER:@E:\order.txt` 只指定 101 个游戏符号的排列。
-5. Wine 的私有工具副本将同版微软的进程内 PDB 提供程序 `mspdbcore.dll` 以 `mspdb80.dll` 的文件名装载。工具目录中的原厂文件、CL、LINK 和静态库保持原样。Windows 直接使用原厂 `mspdb80.dll` 和 `mspdbsrv.exe`。
+5. Wine 先在临时前缀中执行 `wineboot -i` 和 `wineboot -u`，确认能查询 SamSs。Wine 与 Windows 都直接使用原厂 `mspdb80.dll` 和 `mspdbsrv.exe`。隔离构建前后核对 CL、LINK 和三个 PDB 组件的副本，摘要写入 `wine-tools.json`。
 6. 原生文件始终保留。先生成仅五字段还原的副本，再检查 Wine 特有的四项资源描述。最后用未屏蔽任何区域的比较和独立来源检查验收。失败时查看保留的原生输出和诊断信息。
 
 ## 3. 原生 Windows 独立复编

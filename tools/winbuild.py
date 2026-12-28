@@ -14,7 +14,9 @@ SDK = r"C:\Kit\sdk\bin"
 
 
 def silent_env(prefix):
-    env = {k: v for k, v in os.environ.items() if k in ("PATH", "HOME", "USER", "LOGNAME", "TMPDIR")}
+    env = {
+        k: v for k, v in os.environ.items() if k in ("PATH", "HOME", "USER", "LOGNAME", "TMPDIR")
+    }
     env.update(
         WINEPREFIX=str(prefix),
         WINEDEBUG="-all",
@@ -42,7 +44,7 @@ def check_kit(kit):
 
 class Windows:
     def __init__(self, kit, out):
-        for cmd in ("wine", "wineserver", "localedef"):
+        for cmd in ("wine", "wineboot", "wineserver", "localedef"):
             require(shutil.which(cmd), f"未找到 {cmd}")
         self.kit = kit.resolve()
         self.out = out
@@ -85,7 +87,15 @@ class Windows:
         locale = self.prefix.parent / "locale"
         locale.mkdir()
         subprocess.run(
-            ["localedef", "--no-archive", "-i", "ja_JP", "-f", "UTF-8", str(locale / "ja_JP.UTF-8")],
+            [
+                "localedef",
+                "--no-archive",
+                "-i",
+                "ja_JP",
+                "-f",
+                "UTF-8",
+                str(locale / "ja_JP.UTF-8"),
+            ],
             env=self.env,
             timeout=60,
             check=True,
@@ -99,13 +109,21 @@ class Windows:
             timeout=15,
             check=True,
         )
+        # Initialize the Wine services used by Microsoft's ordinary out-of-process PDB writer.
+        self.env["_MSPDBSRV_"] = "-shutdowntime 3"
+        for flag in ("-i", "-u"):
+            subprocess.run(
+                ["wineboot", flag],
+                env=self.env,
+                cwd=self.prefix,
+                timeout=90,
+                check=True,
+                stdout=subprocess.DEVNULL,
+            )
+        self.run(self.prefix, "sc.exe", "query", "SamSs")
         self.run(self.prefix, "cmd.exe", "/c", "ver")
         for name in ("vc9", "sdk"):
             shutil.copytree(self.kit / name, self.c / "Kit" / name)
-        # Use the in-process Microsoft provider in Wine's private copy only.
-        # Windows uses mspdb80.dll and mspdbsrv.exe directly from the ISO.
-        vc = self.c / "Kit/vc9/bin"
-        shutil.copyfile(vc / "mspdbcore.dll", vc / "mspdb80.dll")
         self.work.mkdir()
         info = self.run(self.work, VC9 + r"\cl.exe")
         require("15.00.30729.01" in info and "80x86" in info, "需要 x86 VC9 SP1")
