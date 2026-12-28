@@ -15,7 +15,7 @@ from solution import check_solution
 # filename glob, or mix the separate, locally generated VS2008 ZIP into it.
 FILES = {
     "": """
-        .gitattributes .gitignore
+        .gitattributes .gitignore README.md BUILDING.md THIRD_PARTY.md
         Illusion.sln build.py cold.py package.py rebuild.py requirements.txt
         test_phase12.py test_source.py verify.py
     """,
@@ -35,7 +35,7 @@ FILES = {
     """,
     "toolchain": "dx_sources.txt icf.tsv",
     "evidence": """
-        dx.tsv functions.tsv globals.tsv literals.tsv phase13.md phase13.tsv strings.tsv text.tsv
+        build.md dx.tsv functions.tsv globals.tsv literals.tsv phase13.md phase13.tsv strings.tsv text.tsv units.md
     """,
 }
 EXECUTABLE = {

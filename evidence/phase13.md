@@ -6,7 +6,7 @@
 
 ## 三套工程
 
-用 Windows 11 25H2 来宾内的 VCBuild 9.00.30729 编译 Release Win32。选取 [DxLib 的 VC2008 样例](https://dxlib.xsrv.jp/use/dxuse_vc2008express.html)的 Release 属性，使用 18 个游戏编译单元、官方对外头文件和相对搜索路径。把 14 个 x86 静态库按文件名列在工程里。三套工程均未改写游戏 OBJ、成品库、成员、索引、编译器或链接器，均未启用额外的 MAP、校验和与重定位诊断开关。
+用 Windows 11 25H2 来宾内的 VCBuild 9.00.30729 编译 Release Win32。采用 [3.13d 开发包](https://dxlib.xsrv.jp/DxLib/DxLib_VC3_13d.exe)内 VC2008 样例的 Release 属性，按[同代配置说明](https://dxlib.xsrv.jp/use/dxuse_vc2008express.html)核对静态运行库选项。工程使用 18 个游戏编译单元、官方对外头文件和相对搜索路径。把 14 个 x86 静态库按文件名列在工程里。三套工程均未改写游戏 OBJ、成品库、成员、索引、编译器或链接器，均未启用额外的 MAP、校验和与重定位诊断开关。
 
 | 工程 | 官方库原件 | 另外的输入 |
 |---|---:|---|
