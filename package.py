@@ -31,15 +31,15 @@ FILES = {
     """,
     "checks": """
         comparison.py controls.py direct.py game.sh globals_pdb.py linkdb.py
-        original.py provenance.py smoke.py vendor.py window.c
+        measure.py original.py provenance.py smoke.py vendor.py window.c
     """,
     "toolchain": "dx_sources.txt icf.tsv",
     "evidence": """
-        dx.tsv functions.tsv globals.tsv literals.tsv strings.tsv text.tsv
+        dx.tsv functions.tsv globals.tsv literals.tsv phase13.md phase13.tsv strings.tsv text.tsv
     """,
 }
 EXECUTABLE = {"build.py", "cold.py", "package.py", "rebuild.py", "test_phase12.py",
-              "verify.py", "checks/direct.py", "checks/smoke.py", "checks/vendor.py"}
+              "verify.py", "checks/direct.py", "checks/measure.py", "checks/smoke.py", "checks/vendor.py"}
 
 
 def selected(root=ROOT):
