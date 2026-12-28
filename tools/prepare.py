@@ -53,14 +53,22 @@ def vendor_files(folder, download=False):
         p = folder / leaf
         if not p.is_file() and download:
             print(f"下载 {leaf}", flush=True)
-            partial = p.with_suffix(p.suffix + ".partial")
-            with urllib.request.urlopen(url + leaf, timeout=180) as src, partial.open("xb") as dest:
-                require(src.geturl().startswith("https://"), "需要 HTTPS 下载源")
-                while data := src.read(1 << 20):
-                    require(dest.tell() + len(data) <= size, "下载文件过大")
-                    dest.write(data)
-            require(partial.stat().st_size == size and file_hash(partial) == expected, f"校验失败 {leaf}")
-            partial.rename(p)
+            # A failed transfer must not leave a fixed .partial filename that
+            # blocks future runs. Never replace an existing cached input.
+            with TemporaryDirectory(dir=folder, prefix=".download-") as scratch:
+                partial = Path(scratch) / leaf
+                with urllib.request.urlopen(url + leaf, timeout=180) as src, partial.open("xb") as dest:
+                    require(src.geturl().startswith("https://"), "需要 HTTPS 下载源")
+                    while data := src.read(1 << 20):
+                        require(dest.tell() + len(data) <= size, "下载文件过大")
+                        dest.write(data)
+                require(
+                    partial.stat().st_size == size and file_hash(partial) == expected, f"校验失败 {leaf}"
+                )
+                try:
+                    p.hardlink_to(partial)
+                except FileExistsError:
+                    pass  # Another run populated the same cache. Validate its copy below.
         require(p.is_file(), f"缺少 {p}，可用 --download 显式下载")
         require(p.stat().st_size == size and file_hash(p) == expected, f"输入散列或长度不符 {p}")
         print(f"已核对 {leaf}", flush=True)

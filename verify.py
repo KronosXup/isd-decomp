@@ -18,6 +18,7 @@ from controls import check_controls
 from finish import native_to_release
 from globals_pdb import check_globals
 from linkdb import Database
+from original import extract_icon, reference
 from provenance import build_log, check_pdb, trace
 from shared import (
     ROOT,
@@ -30,7 +31,6 @@ from shared import (
     require,
     tsv,
 )
-from original import extract_icon, reference
 from solution import ICON_SHA256, check_solution
 from solution import stage as stage_solution
 from symbols import prepare_members, verify_archives

@@ -17,8 +17,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent / "tools"))
 from finish import finish
 from prepare import DX, PACKAGES
-from solution import ICON_SHA256, check_icon
 from shared import TARGET_SHA256, dump, file_hash, fresh, inventory, require
+from solution import ICON_SHA256, check_icon
 
 from package import pack
 
@@ -329,6 +329,11 @@ if __name__ == "__main__":
     if a.controls and a.single:
         cli.error("--controls 需要启用独立解决方案构建")
     isolated(
-        a.archives, a.out, a.sevenzip, a.jobs, direct=not a.single, controls=a.controls,
+        a.archives,
+        a.out,
+        a.sevenzip,
+        a.jobs,
+        direct=not a.single,
+        controls=a.controls,
         icon=icon_from_zip(a.original),
     )

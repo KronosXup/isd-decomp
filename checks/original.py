@@ -5,7 +5,6 @@ from pathlib import Path
 from zipfile import ZipFile
 
 import pefile
-
 from shared import TARGET_SHA256, TARGET_SIZE, digest, require
 from solution import check_icon
 
@@ -36,9 +35,9 @@ def extract_icon(data):
     pe.parse_data_directories(directories=[pefile.DIRECTORY_ENTRY["IMAGE_DIRECTORY_ENTRY_RESOURCE"]])
 
     def resource(kind, ident):
-        parent, = [v for v in pe.DIRECTORY_ENTRY_RESOURCE.entries if v.id == kind]
-        item, = [v for v in parent.directory.entries if v.id == ident]
-        language, = item.directory.entries
+        (parent,) = [v for v in pe.DIRECTORY_ENTRY_RESOURCE.entries if v.id == kind]
+        (item,) = [v for v in parent.directory.entries if v.id == ident]
+        (language,) = item.directory.entries
         require(language.id == 1033, "图标资源语言不符")
         record = language.data.struct
         raw = pe.get_data(record.OffsetToData, record.Size)

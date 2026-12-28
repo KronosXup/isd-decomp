@@ -22,9 +22,11 @@ GAME_BYTES = 246128
 
 def regions(raw):
     with pefile.PE(data=raw, fast_load=True) as pe:
-        text, = [s for s in pe.sections if s.Name.rstrip(b"\0") == b".text"]
-        require(pe.FILE_HEADER.Machine == 0x14C and text.VirtualAddress == GAME_RVA,
-                "需要代码节位于 RVA 0x1000 的 x86 PE")
+        (text,) = [s for s in pe.sections if s.Name.rstrip(b"\0") == b".text"]
+        require(
+            pe.FILE_HEADER.Machine == 0x14C and text.VirtualAddress == GAME_RVA,
+            "需要代码节位于 RVA 0x1000 的 x86 PE",
+        )
         code = text.get_data()
         require(len(code) == text.SizeOfRawData >= GAME_BYTES, "代码节不完整")
         game = pe.get_data(GAME_RVA, GAME_BYTES)
@@ -35,16 +37,17 @@ def regions(raw):
 def measure(original, raw):
     game, text = regions(raw)
     ref_game, ref_text = regions(original)
-    return dict(
-        native_size_bytes=len(raw),
-        game_size_bytes=len(game),
-        game_diff_bytes=differences(ref_game, game)["different_positions"],
-        text_size_bytes=len(text),
-        text_diff_bytes=differences(ref_text, text)["different_positions"],
-        native_diff_bytes=differences(original, raw)["different_positions"],
-        native_sha256=digest(raw),
-        text_sha256=digest(text),
-    )
+    native = differences(original, raw)
+    return {
+        "native_size_bytes": len(raw),
+        "game_size_bytes": len(game),
+        "game_diff_bytes": differences(ref_game, game)["different_positions"],
+        "text_size_bytes": len(text),
+        "text_diff_bytes": differences(ref_text, text)["different_positions"],
+        "native_diff_bytes": native["different_positions"],
+        "native_sha256": native["sha256"],
+        "text_sha256": digest(text),
+    }
 
 
 def records(original, archive, run):
@@ -52,19 +55,22 @@ def records(original, archive, run):
     with ZipFile(archive) as z:
         paths = {info.filename.replace("\\", "/"): info for info in z.infolist()}
         require(len(paths) == len(z.infolist()), "结果 ZIP 含重名文件")
-        for project in NAMES:
-            def image(stage):
-                key = f"{project}/{stage}/Illusion.exe"
-                require(key in paths and paths[key].file_size <= 4 * 1024 * 1024, "记录缺失或异常 " + key)
-                return z.read(paths[key])
 
-            link, native = image("link"), image("native")
+        def image(project, stage):
+            key = f"{project}/{stage}/Illusion.exe"
+            require(key in paths and paths[key].file_size <= 4 * 1024 * 1024, "记录缺失或异常 " + key)
+            return z.read(paths[key])
+
+        for project in NAMES:
+            link, native = image(project, "link"), image(project, "native")
             require(regions(link) == regions(native), "嵌入清单后代码变化")
             # This diagnostic changes only a temporary value in memory. It is
             # separate from the unaltered measurements and never writes an EXE.
             identity = restore(native)
             yield dict(
-                run=run, project=project, **measure(original, native),
+                run=run,
+                project=project,
+                **measure(original, native),
                 link_size_bytes=len(link),
                 link_diff_bytes=differences(original, link)["different_positions"],
                 link_sha256=digest(link),
@@ -86,7 +92,9 @@ def main():
     ref = reference(a.original)
     if a.candidate:
         raw = a.candidate.read_bytes()
-        print(json.dumps(dict(**measure(ref, raw), whole_file_equal=ref == raw, ignored_ranges=[]), indent=2))
+        print(
+            json.dumps(dict(**measure(ref, raw), whole_file_equal=ref == raw, ignored_ranges=[]), indent=2)
+        )
         return
     expected = [r for r in tsv("phase13.tsv") if r["run"] == a.run]
     actual = [{k: str(v) for k, v in r.items()} for r in records(ref, a.results, a.run)]

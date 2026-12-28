@@ -79,7 +79,9 @@ class TestPhase12(unittest.TestCase):
         paths = {k: p for p, k in selected()}
         self.assertTrue(all(not k.startswith("evidence") for k in paths))
         self.assertNotIn("verify.py", paths)
-        self.assertFalse(any(p.suffix.lower() in (".exe", ".obj", ".lib", ".zip", ".ico") for p in paths.values()))
+        self.assertFalse(
+            any(p.suffix.lower() in (".exe", ".obj", ".lib", ".zip", ".ico") for p in paths.values())
+        )
         self.assertTrue(all(p.read_bytes()[:2] not in (b"MZ", b"PK") for p in paths.values()))
 
     def test_project_file_inventory(self):
