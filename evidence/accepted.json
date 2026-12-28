@@ -1,0 +1,2103 @@
+{
+  "stages": {
+    "link": {
+      "size": 2767360,
+      "sha256": "763f51594f41053fc9ace1a40f98eb9bd22bacb67c52c5bbfbf0855484ebf622",
+      "different_positions": 85474,
+      "first_difference": 264,
+      "equal": false,
+      "ignored_ranges": []
+    },
+    "native": {
+      "size": 2767872,
+      "sha256": "4c4b07479e79b6486695fe3f4ec7694ee10d0511c000e632bf5229f8877ec5da",
+      "different_positions": 29,
+      "first_difference": 264,
+      "equal": false,
+      "ignored_ranges": []
+    },
+    "release": {
+      "size": 2767872,
+      "sha256": "bf2f972be20f07c84e17aaa3be82bed1e637eb201349e6adf88ea9ce91ca57d6",
+      "different_positions": 0,
+      "first_difference": null,
+      "equal": true,
+      "ignored_ranges": []
+    },
+    "identity5": {
+      "size": 2767872,
+      "sha256": "bf2f972be20f07c84e17aaa3be82bed1e637eb201349e6adf88ea9ce91ca57d6",
+      "different_positions": 0,
+      "first_difference": null,
+      "equal": true,
+      "ignored_ranges": []
+    }
+  },
+  "native": {
+    "entry": "0053e12e",
+    "imports": {
+      "KERNEL32.dll": 130,
+      "GDI32.dll": 22,
+      "USER32.dll": 71,
+      "SHELL32.dll": 3
+    },
+    "sections": {
+      "headers": {
+        "size": 1024,
+        "sha256": "16bbc409a3f8c0f038dc4369b629cc1ee11c40f31ba054e78c0dc7ec0f147e72",
+        "different_positions": 7,
+        "first_difference": 264,
+        "equal": false,
+        "ignored_ranges": []
+      },
+      ".text": {
+        "size": 2105856,
+        "sha256": "44c467276cba3fd4487adcd2c0cb8b4d7a0f962458811f3884157dece6ac9a60",
+        "different_positions": 0,
+        "first_difference": null,
+        "equal": true,
+        "ignored_ranges": []
+      },
+      ".rdata": {
+        "size": 418304,
+        "sha256": "17959435fedd661ae1f64c13abb1d8cce553160e9d9fb6f73c67b709935812c2",
+        "different_positions": 22,
+        "first_difference": 996,
+        "equal": false,
+        "ignored_ranges": []
+      },
+      ".data": {
+        "size": 117248,
+        "sha256": "7d5d29903cee8f0098a6bffaea5396f43e954a872b483eade57c1f606d4f444e",
+        "different_positions": 0,
+        "first_difference": null,
+        "equal": true,
+        "ignored_ranges": []
+      },
+      ".rsrc": {
+        "size": 5120,
+        "sha256": "5f5996f7f990012b9bc6588c659fd156e1e158ba5161a0d68668fb6072f38b00",
+        "different_positions": 0,
+        "first_difference": null,
+        "equal": true,
+        "ignored_ranges": []
+      },
+      ".reloc": {
+        "size": 120320,
+        "sha256": "672ebc9a32bfb4e102e3a19545bfb20537a7ef9c06debca4098f7d3fa7c991f4",
+        "different_positions": 0,
+        "first_difference": null,
+        "equal": true,
+        "ignored_ranges": []
+      }
+    },
+    "full_highlow": 40260,
+    "game": {
+      "matched": 101,
+      "bytes": 246128,
+      "sha256": "9f7141549bbd067b027d01e8217b9c0179ae1c443d66c19585585fcb88314230",
+      "body": 241820,
+      "tables": 3360,
+      "alignment": 948,
+      "highlow": 14360,
+      "constants": 616,
+      "cp932_literals": 370,
+      "constant_bytes": 4644,
+      "constant_sha256": "87ceb575070619b578b3f050f08b9c43e97d0f92773988d74b26db91343ab155",
+      "details": [
+        {
+          "id": 0,
+          "name": "Setup",
+          "address": "00401000",
+          "body": 190,
+          "tables": 0,
+          "alignment": 2,
+          "highlow": 7,
+          "sha256": "913ea6626f0e142479f7f94ec11696859408d132ad81e95cfb83a5989c59ee5f"
+        },
+        {
+          "id": 1,
+          "name": "stepFrame",
+          "address": "004010c0",
+          "body": 408,
+          "tables": 0,
+          "alignment": 8,
+          "highlow": 25,
+          "sha256": "5dbc11ff1ccc33ec0f4f437037e4a2a03bc4288b81c267fc98f3bff21a55ec74"
+        },
+        {
+          "id": 2,
+          "name": "Clock",
+          "address": "00401260",
+          "body": 239,
+          "tables": 0,
+          "alignment": 1,
+          "highlow": 17,
+          "sha256": "6d33e932b35e626376257c598512313e2bf1a479081f320b1620aff045e9db96"
+        },
+        {
+          "id": 3,
+          "name": "DisplayFps",
+          "address": "00401350",
+          "body": 263,
+          "tables": 0,
+          "alignment": 9,
+          "highlow": 9,
+          "sha256": "dd1327012230b63ed513ec29ddb73e85d6376e05cf41abcfc47bd40c112cd9bc"
+        },
+        {
+          "id": 4,
+          "name": "WinMain",
+          "address": "00401460",
+          "body": 90,
+          "tables": 0,
+          "alignment": 54,
+          "highlow": 0,
+          "sha256": "716388fb815a2c39c425b4bf1e81f9064b33fd30e5bf7e8eec6fe82d40ae1b04"
+        },
+        {
+          "id": 5,
+          "name": "moveBullet",
+          "address": "004014f0",
+          "body": 14227,
+          "tables": 277,
+          "alignment": 8,
+          "highlow": 1476,
+          "sha256": "eb9c667d2cb5c6ab9f9a67124094ea4e128da395796062ab4dd76697f21115f9"
+        },
+        {
+          "id": 6,
+          "name": "moveLaser",
+          "address": "00404da0",
+          "body": 1362,
+          "tables": 70,
+          "alignment": 8,
+          "highlow": 142,
+          "sha256": "01ef17e72a46bd7687807b61527b84a438ea3efb3a3a02b2398ad1c3295ac25d"
+        },
+        {
+          "id": 7,
+          "name": "enemyDefeated",
+          "address": "00405340",
+          "body": 7929,
+          "tables": 287,
+          "alignment": 8,
+          "highlow": 571,
+          "sha256": "16839798d72ac9f3e858ab9c160e2bed215c50d6554555b9bfc508f0622f6d29"
+        },
+        {
+          "id": 8,
+          "name": "setCourse",
+          "address": "00407360",
+          "body": 55,
+          "tables": 0,
+          "alignment": 9,
+          "highlow": 4,
+          "sha256": "876e8ec290c0ed34cfb8d69a360b26437c731bfebe90845c26cbc39db56105f1"
+        },
+        {
+          "id": 9,
+          "name": "turnOver",
+          "address": "004073a0",
+          "body": 71,
+          "tables": 0,
+          "alignment": 9,
+          "highlow": 6,
+          "sha256": "a94a2b4dd66832d8077f8fe4f1dfa7243bb5c225959fc13dfa474a2b0ae84330"
+        },
+        {
+          "id": 10,
+          "name": "moveEnemy",
+          "address": "004073f0",
+          "body": 4437,
+          "tables": 279,
+          "alignment": 4,
+          "highlow": 268,
+          "sha256": "deca233c28ab783e4ab1adc2ba649de44c733d8814f244720edbdedee9f3a070"
+        },
+        {
+          "id": 11,
+          "name": "spawnEnemy",
+          "address": "00408660",
+          "body": 170,
+          "tables": 0,
+          "alignment": 6,
+          "highlow": 15,
+          "sha256": "d5172050ace64be28b4c1052aa982018a50ef485e2cb175e8796e4dc81100694"
+        },
+        {
+          "id": 12,
+          "name": "shootFan",
+          "address": "00408710",
+          "body": 795,
+          "tables": 0,
+          "alignment": 5,
+          "highlow": 29,
+          "sha256": "320e8e43a4bcbb75fcb2bffaefa6584fb5e446c0259b782d33062c4d6721e147"
+        },
+        {
+          "id": 13,
+          "name": "sweepLaser",
+          "address": "00408a30",
+          "body": 409,
+          "tables": 0,
+          "alignment": 7,
+          "highlow": 20,
+          "sha256": "1693f19594e3bf9345582cbec744e097432a47c7a4dd7f9956251f9350db9136"
+        },
+        {
+          "id": 14,
+          "name": "enemyVolley",
+          "address": "00408bd0",
+          "body": 34123,
+          "tables": 369,
+          "alignment": 4,
+          "highlow": 2104,
+          "sha256": "c9b79161413e3517d5769f2a6ee1c7f5222eddb6630441b3f4032f0745a92cb0"
+        },
+        {
+          "id": 15,
+          "name": "comboColor",
+          "address": "00411290",
+          "body": 178,
+          "tables": 30,
+          "alignment": 0,
+          "highlow": 8,
+          "sha256": "d3d3aef30a72590270e280656b639cb33d4595ca0d9823c5a53f67523c06cd16"
+        },
+        {
+          "id": 16,
+          "name": "scoreColor",
+          "address": "00411360",
+          "body": 178,
+          "tables": 30,
+          "alignment": 0,
+          "highlow": 8,
+          "sha256": "4f59ef83e2fc0b24997fde7fb8365ea9c6bdb2f2223f0dd13a96fe327beafefb"
+        },
+        {
+          "id": 17,
+          "name": "drawCursor",
+          "address": "00411430",
+          "body": 376,
+          "tables": 0,
+          "alignment": 8,
+          "highlow": 4,
+          "sha256": "ce8ec4dfe87ad8c2e63d20de4d47aeb9550e1263d0ee4edda5d33c89543736b0"
+        },
+        {
+          "id": 18,
+          "name": "RenderGame",
+          "address": "004115b0",
+          "body": 18695,
+          "tables": 225,
+          "alignment": 8,
+          "highlow": 806,
+          "sha256": "8bf9a8d727ee228910a182b2c447eb05b22ca9585dfa16707a07369552ee6a53"
+        },
+        {
+          "id": 19,
+          "name": "simulateField",
+          "address": "00415fa0",
+          "body": 5569,
+          "tables": 29,
+          "alignment": 2,
+          "highlow": 333,
+          "sha256": "ba439a71ea03565939d3f3704d72ae834c1adbb47637b85ec790fe317d39c9a3"
+        },
+        {
+          "id": 20,
+          "name": "endWave",
+          "address": "00417580",
+          "body": 325,
+          "tables": 0,
+          "alignment": 11,
+          "highlow": 25,
+          "sha256": "f04de624e34fafe47b34aa4a65978d4584f01e1339226e480591457c27ffb911"
+        },
+        {
+          "id": 21,
+          "name": "stageOne",
+          "address": "004176d0",
+          "body": 3489,
+          "tables": 0,
+          "alignment": 15,
+          "highlow": 7,
+          "sha256": "be50d51f919065f5c61fbdb6ad7a3d9e4cb6030f0a46f3d1ebd6583ea34f0d19"
+        },
+        {
+          "id": 22,
+          "name": "stageTwo",
+          "address": "00418480",
+          "body": 4005,
+          "tables": 0,
+          "alignment": 11,
+          "highlow": 7,
+          "sha256": "d55c3e3b292e580d4dcf0eeb31e5f15d9d40919f3405d3fd65cacce37a371068"
+        },
+        {
+          "id": 23,
+          "name": "stageThree",
+          "address": "00419430",
+          "body": 2075,
+          "tables": 0,
+          "alignment": 5,
+          "highlow": 7,
+          "sha256": "4df48376d2b34c1c09cd82f70e0f0224cad47e701b362d3801b177add2b69ad3"
+        },
+        {
+          "id": 24,
+          "name": "stageFour",
+          "address": "00419c50",
+          "body": 2658,
+          "tables": 0,
+          "alignment": 14,
+          "highlow": 8,
+          "sha256": "70cbf5c46dfdc4c7908ab60e5317e691676fb56ace7ac32dc7e7dbe2d5a5d146"
+        },
+        {
+          "id": 25,
+          "name": "stageFive",
+          "address": "0041a6c0",
+          "body": 4038,
+          "tables": 0,
+          "alignment": 10,
+          "highlow": 40,
+          "sha256": "98518c4f39741ebeacf32518d48b15a19d02870dc247243cfc2ecd12b40a35d3"
+        },
+        {
+          "id": 26,
+          "name": "stageExtra",
+          "address": "0041b690",
+          "body": 7070,
+          "tables": 0,
+          "alignment": 2,
+          "highlow": 71,
+          "sha256": "fcf675c015572935f1f2ece5201d3cde82c54fa2a50903e426522b50e06f0bc5"
+        },
+        {
+          "id": 27,
+          "name": "practiceBoss",
+          "address": "0041d230",
+          "body": 371,
+          "tables": 0,
+          "alignment": 13,
+          "highlow": 40,
+          "sha256": "7853f6e8f6bf7bd6d264d9d3f8a1f405b2c2b9e2211edcec8b185be734cce2f6"
+        },
+        {
+          "id": 28,
+          "name": "credits",
+          "address": "0041d3b0",
+          "body": 1483,
+          "tables": 41,
+          "alignment": 12,
+          "highlow": 102,
+          "sha256": "4e65b70515ef94840f840767319e7b4aae0fb9747a8d1faa26b8e858b56c7695"
+        },
+        {
+          "id": 29,
+          "name": "StageEvents",
+          "address": "0041d9b0",
+          "body": 91,
+          "tables": 41,
+          "alignment": 12,
+          "highlow": 13,
+          "sha256": "7b7266bf439f5eff263bf85d6124254535c323e71bca875c292edde2ae4399eb"
+        },
+        {
+          "id": 30,
+          "name": "drawRecordCursor",
+          "address": "0041da40",
+          "body": 488,
+          "tables": 0,
+          "alignment": 8,
+          "highlow": 26,
+          "sha256": "47c0cf2b2ef1e6d008a3a46d883ef5ce9a7db23aa0f852a4a6582be7d46d4678"
+        },
+        {
+          "id": 31,
+          "name": "drawTitleMenu",
+          "address": "0041dc30",
+          "body": 1131,
+          "tables": 77,
+          "alignment": 8,
+          "highlow": 115,
+          "sha256": "8a86d68954b96e95a83efd35817300844f75b8230abad2f11af0507cf3a3eaba"
+        },
+        {
+          "id": 32,
+          "name": "beginNameInput",
+          "address": "0041e0f0",
+          "body": 87,
+          "tables": 0,
+          "alignment": 9,
+          "highlow": 8,
+          "sha256": "9ea2d5188a763ffe1325c3520d457de23da3aa5abe0b3da385fddfb854ea8b32"
+        },
+        {
+          "id": 33,
+          "name": "enterName",
+          "address": "0041e150",
+          "body": 1370,
+          "tables": 0,
+          "alignment": 6,
+          "highlow": 80,
+          "sha256": "756b4b5750e00c399b10ac05ea51b427c0785b31ca06f3f26521fbb1e8c97c9d"
+        },
+        {
+          "id": 34,
+          "name": "selectDifficulty",
+          "address": "0041e6b0",
+          "body": 1404,
+          "tables": 0,
+          "alignment": 4,
+          "highlow": 102,
+          "sha256": "d5b83260f796252e5b84706475ef300c35f593288595f4b57cc1e261cc47d507"
+        },
+        {
+          "id": 35,
+          "name": "selectExtra",
+          "address": "0041ec30",
+          "body": 1129,
+          "tables": 0,
+          "alignment": 7,
+          "highlow": 87,
+          "sha256": "c6bba4f8b067ae6d297e71e9689d8ae4485ac4fe61aee5d5d7d302de113a1e66"
+        },
+        {
+          "id": 36,
+          "name": "selectPractice",
+          "address": "0041f0a0",
+          "body": 3029,
+          "tables": 0,
+          "alignment": 11,
+          "highlow": 219,
+          "sha256": "2146aa7493a8a42e6e6836142a8b5a7b5a55fc8df06fd4f432c9ea0386c89654"
+        },
+        {
+          "id": 37,
+          "name": "replayList",
+          "address": "0041fc80",
+          "body": 2417,
+          "tables": 0,
+          "alignment": 15,
+          "highlow": 169,
+          "sha256": "0dcb91460e0e653f3d0c671191b4a0f9064dce1953c2da08367daafdf583d31d"
+        },
+        {
+          "id": 38,
+          "name": "records",
+          "address": "00420600",
+          "body": 4172,
+          "tables": 80,
+          "alignment": 4,
+          "highlow": 251,
+          "sha256": "bef3c5603468d9ba6d1f56a2da9c365578001f424ed6c5998892d586085b4330"
+        },
+        {
+          "id": 39,
+          "name": "musicRoom",
+          "address": "004216a0",
+          "body": 1221,
+          "tables": 47,
+          "alignment": 28,
+          "highlow": 103,
+          "sha256": "91e99a3d3ec56c00cc95912d90db686fff12074e8048c46d881481591f6c825c"
+        },
+        {
+          "id": 40,
+          "name": "settings",
+          "address": "00421bb0",
+          "body": 2946,
+          "tables": 0,
+          "alignment": 14,
+          "highlow": 163,
+          "sha256": "b44ad3a6c8a63c29a52a075306dfc527fb417dae8a6aed26726aece889730a3e"
+        },
+        {
+          "id": 41,
+          "name": "Title",
+          "address": "00422740",
+          "body": 1432,
+          "tables": 32,
+          "alignment": 8,
+          "highlow": 87,
+          "sha256": "480c4c6e49d6fcb94e586bea8d7fd2bcbfedb6b94e7e79554910bb936f6fb0f4"
+        },
+        {
+          "id": 42,
+          "name": "scoreDigits",
+          "address": "00422d00",
+          "body": 108,
+          "tables": 0,
+          "alignment": 4,
+          "highlow": 7,
+          "sha256": "b1d2d26ee76ae4205de3e0d6ffac1ca26ee805f7c4e5101e8afd423d2b12c8c1"
+        },
+        {
+          "id": 43,
+          "name": "drawScore",
+          "address": "00422d70",
+          "body": 287,
+          "tables": 0,
+          "alignment": 1,
+          "highlow": 4,
+          "sha256": "6803ccba9027d67fc40b3a50096819c80f111613424917131f75a696ed522283"
+        },
+        {
+          "id": 44,
+          "name": "drawRepeatedDigit",
+          "address": "00422e90",
+          "body": 117,
+          "tables": 0,
+          "alignment": 11,
+          "highlow": 6,
+          "sha256": "48e12c12b007e72f94effc8f999be129b29d9418d27348cb724296654a882ded"
+        },
+        {
+          "id": 45,
+          "name": "drawScoreSmall",
+          "address": "00422f10",
+          "body": 457,
+          "tables": 0,
+          "alignment": 7,
+          "highlow": 5,
+          "sha256": "701ea3c0d496f5f63bd71b163c04f104ba68ce82c2f41e208fdf7f0801b3eba6"
+        },
+        {
+          "id": 46,
+          "name": "drawNumber",
+          "address": "004230e0",
+          "body": 218,
+          "tables": 0,
+          "alignment": 6,
+          "highlow": 3,
+          "sha256": "83d03ae5ec2fdbbede3bbc1335cd49557daafa458697658fc0bc3d197acff000"
+        },
+        {
+          "id": 47,
+          "name": "addScore",
+          "address": "004231c0",
+          "body": 127,
+          "tables": 0,
+          "alignment": 1,
+          "highlow": 8,
+          "sha256": "3d5c8495c30bab34aaf71e02bc9b7fe429ef45fb76385894882b04e1931ce5bd"
+        },
+        {
+          "id": 48,
+          "name": "updateScore",
+          "address": "00423240",
+          "body": 1152,
+          "tables": 0,
+          "alignment": 0,
+          "highlow": 57,
+          "sha256": "8d18291dd3e5391a7aa9a52f1baa58d1e34437b3f7134952ee870195c67b3007"
+        },
+        {
+          "id": 49,
+          "name": "drawScorePanel",
+          "address": "004236c0",
+          "body": 1697,
+          "tables": 35,
+          "alignment": 12,
+          "highlow": 85,
+          "sha256": "fb4a02f1ec1c00e27d3fa0b3c396b706d9fceb3b0a4d67bdf88842e37c381fb1"
+        },
+        {
+          "id": 50,
+          "name": "KeyboardEdges",
+          "address": "00423d90",
+          "body": 74,
+          "tables": 0,
+          "alignment": 6,
+          "highlow": 6,
+          "sha256": "f4867f2eafd602e0e1b3e8b506a210daa71d2e5f894777a266ad54d4b3f60a2a"
+        },
+        {
+          "id": 51,
+          "name": "GamepadEdges",
+          "address": "00423de0",
+          "body": 149,
+          "tables": 0,
+          "alignment": 11,
+          "highlow": 10,
+          "sha256": "6261c15d0e73e329b68f775852b18a454e3d8d4d3a16c0aaba2c384f32be00e3"
+        },
+        {
+          "id": 52,
+          "name": "Shortcuts",
+          "address": "00423e80",
+          "body": 171,
+          "tables": 0,
+          "alignment": 5,
+          "highlow": 12,
+          "sha256": "a10a4fec0191939b3147a5efc0dee73a3fb6699faa346db9634dc1c689dad389"
+        },
+        {
+          "id": 53,
+          "name": "configureShot",
+          "address": "00423f30",
+          "body": 119,
+          "tables": 37,
+          "alignment": 4,
+          "highlow": 18,
+          "sha256": "091e0e33c15ea2a10b71a0640da7292411d8a5078eadda96b06e5d90582fa954"
+        },
+        {
+          "id": 54,
+          "name": "updatePower",
+          "address": "00423fd0",
+          "body": 254,
+          "tables": 0,
+          "alignment": 2,
+          "highlow": 12,
+          "sha256": "7c21cd5510503c81e744beb8fd8b98b69d1aeddbc1dd2e3954227e2902bd2da7"
+        },
+        {
+          "id": 55,
+          "name": "fireStraight",
+          "address": "004240d0",
+          "body": 1122,
+          "tables": 0,
+          "alignment": 14,
+          "highlow": 63,
+          "sha256": "efe2af1a6a19e41a36f89fbf86859e71b10ed1e77869505336cb49363301ec7b"
+        },
+        {
+          "id": 56,
+          "name": "startBomb",
+          "address": "00424540",
+          "body": 99,
+          "tables": 0,
+          "alignment": 13,
+          "highlow": 11,
+          "sha256": "bdcac0686f4e76bc1cda76f1be493064539ce8e99479641118cb2d17f17d8ae6"
+        },
+        {
+          "id": 57,
+          "name": "updateWeapons",
+          "address": "004245b0",
+          "body": 1846,
+          "tables": 0,
+          "alignment": 10,
+          "highlow": 109,
+          "sha256": "9f19f689d019d26959a465c3b41828cd5e31b201e060e7f25d1cef28c7f41524"
+        },
+        {
+          "id": 58,
+          "name": "resetContinue",
+          "address": "00424cf0",
+          "body": 459,
+          "tables": 0,
+          "alignment": 21,
+          "highlow": 54,
+          "sha256": "cd8edba06c891174656fd6de150e198155631958aa5b9728293c9983de6692f1"
+        },
+        {
+          "id": 59,
+          "name": "startRun",
+          "address": "00424ed0",
+          "body": 1255,
+          "tables": 0,
+          "alignment": 9,
+          "highlow": 139,
+          "sha256": "c299b4ec2c070570be2bec394e17b18a45132016a2f295191397fdd46180da41"
+        },
+        {
+          "id": 60,
+          "name": "updatePilot",
+          "address": "004253c0",
+          "body": 951,
+          "tables": 0,
+          "alignment": 9,
+          "highlow": 81,
+          "sha256": "f22590a2357d053d47683821cd8fe96e0d90c298589fca2a65e74219bb538ef6"
+        },
+        {
+          "id": 61,
+          "name": "updateGameOver",
+          "address": "00425780",
+          "body": 738,
+          "tables": 0,
+          "alignment": 14,
+          "highlow": 65,
+          "sha256": "e8c9947a758b89d25042dea02d9e468710e466d4e33f4c80e66741f48db5ceaa"
+        },
+        {
+          "id": 62,
+          "name": "updatePause",
+          "address": "00425a70",
+          "body": 799,
+          "tables": 0,
+          "alignment": 1,
+          "highlow": 70,
+          "sha256": "15ebe337b170a60583646ac6c10341dd2fc6ae8782af6fd0fb2202dab0f93fae"
+        },
+        {
+          "id": 63,
+          "name": "scatterItems",
+          "address": "00425d90",
+          "body": 222,
+          "tables": 0,
+          "alignment": 2,
+          "highlow": 13,
+          "sha256": "883c37129c51fd9e995b80d53e8be26376f0f3968cfbe65859eca51a16010b77"
+        },
+        {
+          "id": 64,
+          "name": "collectItem",
+          "address": "00425e70",
+          "body": 834,
+          "tables": 34,
+          "alignment": 12,
+          "highlow": 64,
+          "sha256": "b52f93fc1e2a44101fec2293a97cdbfbe59101083337db84ff68c19f19000ed1"
+        },
+        {
+          "id": 65,
+          "name": "advanceItems",
+          "address": "004261e0",
+          "body": 1192,
+          "tables": 32,
+          "alignment": 8,
+          "highlow": 66,
+          "sha256": "0b1d2740754e2610e8fb564c8667d059de8ed83315dbbd941df6dc7ca7940e39"
+        },
+        {
+          "id": 66,
+          "name": "SaveScores",
+          "address": "004266b0",
+          "body": 105,
+          "tables": 0,
+          "alignment": 7,
+          "highlow": 6,
+          "sha256": "9bf694686dd8a0faf3f35e6b09d41b39d8b57dd72674e76d600aea90be73d818"
+        },
+        {
+          "id": 67,
+          "name": "LoadScores",
+          "address": "00426720",
+          "body": 617,
+          "tables": 0,
+          "alignment": 7,
+          "highlow": 28,
+          "sha256": "70e3ea4a8f7bb5bf60c2e3b1d2167e5b24b34637642c15c724c07b8522f495c4"
+        },
+        {
+          "id": 68,
+          "name": "writeConfig",
+          "address": "00426990",
+          "body": 229,
+          "tables": 0,
+          "alignment": 11,
+          "highlow": 23,
+          "sha256": "bfc9151548e06a168bf5a9c675d609d4817c9da0f6a00c62837a77d6ee21a2ac"
+        },
+        {
+          "id": 69,
+          "name": "ReadConfig",
+          "address": "00426a80",
+          "body": 602,
+          "tables": 0,
+          "alignment": 6,
+          "highlow": 11,
+          "sha256": "63fdbf207b921fce3a15bbe62377aea0274860bd32643f20d91cdf5a3e5f5aae"
+        },
+        {
+          "id": 70,
+          "name": "KeyConfig",
+          "address": "00426ce0",
+          "body": 131,
+          "tables": 0,
+          "alignment": 13,
+          "highlow": 10,
+          "sha256": "416f2432d7fafca54d2d09552ce0249f796ff6b3b45bc95379c5a21684a1e021"
+        },
+        {
+          "id": 71,
+          "name": "Screenshot",
+          "address": "00426d70",
+          "body": 193,
+          "tables": 0,
+          "alignment": 31,
+          "highlow": 6,
+          "sha256": "155b13145dcd1cd189f7718f07ffd052e16f7108030f56554a32a06fc1337c83"
+        },
+        {
+          "id": 72,
+          "name": "saveReplay",
+          "address": "00426e50",
+          "body": 567,
+          "tables": 0,
+          "alignment": 9,
+          "highlow": 33,
+          "sha256": "2ea5996289e90e1b5839c0c021fb83d800c147d78154994b43bb6017a53d37b9"
+        },
+        {
+          "id": 73,
+          "name": "readReplayHeader",
+          "address": "00427090",
+          "body": 369,
+          "tables": 0,
+          "alignment": 15,
+          "highlow": 19,
+          "sha256": "1a3bbdd7f898cd54582808d03ec01748b051069fc6c91102f73c56986bc7b996"
+        },
+        {
+          "id": 74,
+          "name": "Fonts",
+          "address": "00427210",
+          "body": 290,
+          "tables": 0,
+          "alignment": 14,
+          "highlow": 12,
+          "sha256": "3da2843da7702510fad006d135f205e7a5f6693fd94b4eb82b5cfac3eb12b2d7"
+        },
+        {
+          "id": 75,
+          "name": "Sprites",
+          "address": "00427340",
+          "body": 1040,
+          "tables": 0,
+          "alignment": 0,
+          "highlow": 112,
+          "sha256": "f3605222cc1c21bac2e5304509faae154c7589b09ba54ea655cb204c5fe0354d"
+        },
+        {
+          "id": 76,
+          "name": "Music",
+          "address": "00427750",
+          "body": 226,
+          "tables": 0,
+          "alignment": 14,
+          "highlow": 26,
+          "sha256": "20260cdc8742e3687bb9e129fbcc6cd0ea1501a83ee7b533d1bfa881a517e807"
+        },
+        {
+          "id": 77,
+          "name": "Sounds",
+          "address": "00427840",
+          "body": 434,
+          "tables": 0,
+          "alignment": 14,
+          "highlow": 42,
+          "sha256": "848932bdbd456074283a609fc33aa0287c18d32caf9e60241624ffa8d773f153"
+        },
+        {
+          "id": 78,
+          "name": "StageStart",
+          "address": "00427a00",
+          "body": 466,
+          "tables": 42,
+          "alignment": 4,
+          "highlow": 51,
+          "sha256": "15e6f42b370eb43ffd00033224174ff672d2636b29b827159e3efc9242c15b39"
+        },
+        {
+          "id": 79,
+          "name": "randomFloat",
+          "address": "00427c00",
+          "body": 39,
+          "tables": 0,
+          "alignment": 9,
+          "highlow": 2,
+          "sha256": "89aa94ba425f09f094d25f08ed9c2cafb26c8d82579ae1cc7dcafcc677d957e8"
+        },
+        {
+          "id": 80,
+          "name": "smallerScore",
+          "address": "00427c30",
+          "body": 40,
+          "tables": 0,
+          "alignment": 8,
+          "highlow": 0,
+          "sha256": "d0ab385b7e495c016fdcd3c6bf5f549c1fe647ce25fcb0e0082cbad5fdfa952b"
+        },
+        {
+          "id": 81,
+          "name": "distanceBetween",
+          "address": "00427c60",
+          "body": 60,
+          "tables": 0,
+          "alignment": 4,
+          "highlow": 3,
+          "sha256": "ba98192d37d691016286b1d72cd5323567a89993a7ba8fffe401b83f1e40fee8"
+        },
+        {
+          "id": 82,
+          "name": "stepToward",
+          "address": "00427ca0",
+          "body": 120,
+          "tables": 0,
+          "alignment": 8,
+          "highlow": 3,
+          "sha256": "e09f357911b0546bf0111037b564de701e25c4fa37eb541efd5001926e109557"
+        },
+        {
+          "id": 83,
+          "name": "fadeBullet",
+          "address": "00427d20",
+          "body": 78,
+          "tables": 0,
+          "alignment": 2,
+          "highlow": 11,
+          "sha256": "a1a561fcf212a300afd6aa71ad999945c841d50d316aa89621c10a0a78c1aa2f"
+        },
+        {
+          "id": 84,
+          "name": "fadeLaser",
+          "address": "00427d70",
+          "body": 72,
+          "tables": 0,
+          "alignment": 8,
+          "highlow": 10,
+          "sha256": "7b873f934aff92a13fbb5a0d4489c6f502cf4ff716466805eda5966557c80acd"
+        },
+        {
+          "id": 85,
+          "name": "spawnEffect",
+          "address": "00427dc0",
+          "body": 91,
+          "tables": 0,
+          "alignment": 5,
+          "highlow": 8,
+          "sha256": "3d2a84fec8de8fa7b0be6f8c7adc93492a6a2c35a79c4a484d9c609a0998a894"
+        },
+        {
+          "id": 86,
+          "name": "spawnParticle",
+          "address": "00427e20",
+          "body": 196,
+          "tables": 0,
+          "alignment": 12,
+          "highlow": 17,
+          "sha256": "bafac99d50323ec50e47513351d6004fd2dc631db66395f1d9274002d62b119c"
+        },
+        {
+          "id": 87,
+          "name": "stopMusic",
+          "address": "00427ef0",
+          "body": 46,
+          "tables": 0,
+          "alignment": 2,
+          "highlow": 2,
+          "sha256": "a229d942ee1d86eaa021042b4eea347c222bdec39df0e39cea4442a404333728"
+        },
+        {
+          "id": 88,
+          "name": "stopSounds",
+          "address": "00427f20",
+          "body": 46,
+          "tables": 0,
+          "alignment": 2,
+          "highlow": 2,
+          "sha256": "099e6a6cddebdb1e5c618bc2688c643f0a0704631985812a3c1f5c0c9ccc24ca"
+        },
+        {
+          "id": 89,
+          "name": "applyVolume",
+          "address": "00427f50",
+          "body": 98,
+          "tables": 0,
+          "alignment": 14,
+          "highlow": 7,
+          "sha256": "2cd8c4ecd2175b0413d84dd8f6541a913f0f79ac1d6fa4082221323e84dab89c"
+        },
+        {
+          "id": 90,
+          "name": "playStageMusic",
+          "address": "00427fc0",
+          "body": 309,
+          "tables": 0,
+          "alignment": 11,
+          "highlow": 13,
+          "sha256": "7e1cc6c7e46f1c490d1f99719e7f2dce76f3d82170afb5de9d49abbf736ccf1c"
+        },
+        {
+          "id": 91,
+          "name": "saveRecord",
+          "address": "00428100",
+          "body": 1207,
+          "tables": 0,
+          "alignment": 9,
+          "highlow": 94,
+          "sha256": "680f6f4854d18d46133042dee39b649964c77238bb08c757022782d808348585"
+        },
+        {
+          "id": 92,
+          "name": "returnTitle",
+          "address": "004285c0",
+          "body": 36,
+          "tables": 0,
+          "alignment": 12,
+          "highlow": 2,
+          "sha256": "764d19658b2ddcdc85e5cd48c47da647f2c95ba611dcb01f49fee9caceaf88ee"
+        },
+        {
+          "id": 93,
+          "name": "setBossPhase",
+          "address": "004285f0",
+          "body": 78,
+          "tables": 0,
+          "alignment": 2,
+          "highlow": 9,
+          "sha256": "5babd00b89babed4c6e95da8b00d627ce04f8d6c2f3610c57f2bf54e5024b7c2"
+        },
+        {
+          "id": 94,
+          "name": "startBoss",
+          "address": "00428640",
+          "body": 696,
+          "tables": 159,
+          "alignment": 25,
+          "highlow": 66,
+          "sha256": "19eb8154adcebc3210feb02546058beb09e1e3b3b2ce2d24366716d7ba18a5b5"
+        },
+        {
+          "id": 95,
+          "name": "advanceBoss",
+          "address": "004289b0",
+          "body": 9411,
+          "tables": 481,
+          "alignment": 12,
+          "highlow": 887,
+          "sha256": "3d3c041c5662890bbb8303ee2b13e5340947f3f36ecc57bc2d1b1271825aec55"
+        },
+        {
+          "id": 96,
+          "name": "spellName",
+          "address": "0042b060",
+          "body": 611,
+          "tables": 201,
+          "alignment": 4,
+          "highlow": 131,
+          "sha256": "01361f453b770439af5e213c516760c993971fb27db14bb4123686080d6f04f2"
+        },
+        {
+          "id": 97,
+          "name": "drawSpellBanner",
+          "address": "0042b390",
+          "body": 398,
+          "tables": 0,
+          "alignment": 2,
+          "highlow": 22,
+          "sha256": "e6d0df765cbddfa39e3cfaa601a7d78f3ff0ada452e1015f826dc24f6fb9b044"
+        },
+        {
+          "id": 98,
+          "name": "moveBossTo",
+          "address": "0042b520",
+          "body": 206,
+          "tables": 0,
+          "alignment": 2,
+          "highlow": 14,
+          "sha256": "d79b348461ac457bb2621a32ce016f2a01585f332285bd76a255863d7a73cd06"
+        },
+        {
+          "id": 99,
+          "name": "bossRoam",
+          "address": "0042b5f0",
+          "body": 728,
+          "tables": 0,
+          "alignment": 72,
+          "highlow": 52,
+          "sha256": "120fa070ebbbfd4428055bca1982424db718080b0aa5f2377da11d8d1a062e86"
+        },
+        {
+          "id": 100,
+          "name": "bossVolley",
+          "address": "0042b910",
+          "body": 71343,
+          "tables": 425,
+          "alignment": 8,
+          "highlow": 4076,
+          "sha256": "88d6a3c608e90f08e331ab051141fea10cce9bc29fbd2d2f9749dfee8bf268dd"
+        }
+      ]
+    }
+  },
+  "source": {
+    "unit_order": [
+      "Main.cpp",
+      "Entry.cpp",
+      "Bullet.cpp",
+      "Enemy.cpp",
+      "EnemyShot.cpp",
+      "Draw.cpp",
+      "Collision.cpp",
+      "Stage.cpp",
+      "Menu.cpp",
+      "Score.cpp",
+      "Input.cpp",
+      "Player.cpp",
+      "Item.cpp",
+      "File.cpp",
+      "Math.cpp",
+      "System.cpp",
+      "Boss.cpp",
+      "BossShot.cpp"
+    ],
+    "code_contributions": 4008,
+    "source_functions": 101,
+    "ltcg_text": 122,
+    "ltcg_rdata": 982,
+    "archive_code_verified": 3906,
+    "import_thunks": 1,
+    "fixup_counts": {
+      "6": 40260,
+      "7": 467,
+      "20": 17682
+    },
+    "game_references": 18035,
+    "game_rel32": 3675,
+    "dxlib_rel32": 905,
+    "dxlib": [
+      {
+        "address": "0043d680",
+        "name": "FileRead_size",
+        "early_alias": "_fileSize",
+        "candidates": 1,
+        "size": 78,
+        "aliases": {
+          "?FileRead_size@DxLib@@YA_JPBD@Z": "DxFile.obj"
+        },
+        "compiled_from": "DxFile.obj",
+        "references_from_game": 1,
+        "highlow": 4,
+        "rel32": 0
+      },
+      {
+        "address": "0043d9c0",
+        "name": "FileRead_read",
+        "early_alias": "_fileRead",
+        "candidates": 1,
+        "size": 30,
+        "aliases": {
+          "?FileRead_read@DxLib@@YAHPAXHH@Z": "DxFile.obj"
+        },
+        "compiled_from": "DxFile.obj",
+        "references_from_game": 1,
+        "highlow": 0,
+        "rel32": 2
+      },
+      {
+        "address": "0043de90",
+        "name": "SetUseDXArchiveFlag",
+        "early_alias": "_logging",
+        "candidates": 1,
+        "size": 46,
+        "aliases": {
+          "?SetUseDXArchiveFlag@DxLib@@YAHH@Z": "DxFile.obj"
+        },
+        "compiled_from": "DxFile.obj",
+        "references_from_game": 1,
+        "highlow": 2,
+        "rel32": 2
+      },
+      {
+        "address": "0043e070",
+        "name": "FileRead_open",
+        "early_alias": "_fileOpen",
+        "candidates": 6,
+        "size": 25,
+        "aliases": {
+          "?FileRead_open@DxLib@@YAHPBDH@Z": "DxFile.obj"
+        },
+        "compiled_from": "DxFile.obj",
+        "references_from_game": 1,
+        "highlow": 0,
+        "rel32": 2
+      },
+      {
+        "address": "0043e090",
+        "name": "DxLib_Init",
+        "early_alias": "_initGraphics",
+        "candidates": 1,
+        "size": 34,
+        "aliases": {
+          "?DxLib_Init@DxLib@@YAHXZ": "DxGateway.obj"
+        },
+        "compiled_from": "DxGateway.obj",
+        "references_from_game": 1,
+        "highlow": 1,
+        "rel32": 3
+      },
+      {
+        "address": "0043e0c0",
+        "name": "DxLib_End",
+        "early_alias": "_quitGraphics",
+        "candidates": 1,
+        "size": 109,
+        "aliases": {
+          "?DxLib_End@DxLib@@YAHXZ": "DxGateway.obj"
+        },
+        "compiled_from": "DxGateway.obj",
+        "references_from_game": 1,
+        "highlow": 7,
+        "rel32": 4
+      },
+      {
+        "address": "0043e130",
+        "name": "ProcessMessage",
+        "early_alias": "_pumpEvents",
+        "candidates": 1,
+        "size": 22,
+        "aliases": {
+          "?ProcessMessage@DxLib@@YAHXZ": "DxGateway.obj"
+        },
+        "compiled_from": "DxGateway.obj",
+        "references_from_game": 1,
+        "highlow": 0,
+        "rel32": 3
+      },
+      {
+        "address": "0043f010",
+        "name": "SetDrawMode",
+        "early_alias": "_filtering",
+        "candidates": 2,
+        "size": 48,
+        "aliases": {
+          "?SetDrawMode@DxLib@@YAHH@Z": "DxGraphics.obj"
+        },
+        "compiled_from": "DxGraphics.obj",
+        "references_from_game": 1,
+        "highlow": 4,
+        "rel32": 1
+      },
+      {
+        "address": "0043f040",
+        "name": "SetDrawBlendMode",
+        "early_alias": "_blendMode",
+        "candidates": 1,
+        "size": 128,
+        "aliases": {
+          "?SetDrawBlendMode@DxLib@@YAHHH@Z": "DxGraphics.obj"
+        },
+        "compiled_from": "DxGraphics.obj",
+        "references_from_game": 80,
+        "highlow": 8,
+        "rel32": 3
+      },
+      {
+        "address": "0043f130",
+        "name": "SetDrawBright",
+        "early_alias": "_brightness",
+        "candidates": 1,
+        "size": 284,
+        "aliases": {
+          "?SetDrawBright@DxLib@@YAHHHH@Z": "DxGraphics.obj"
+        },
+        "compiled_from": "DxGraphics.obj",
+        "references_from_game": 94,
+        "highlow": 10,
+        "rel32": 2
+      },
+      {
+        "address": "0043f280",
+        "name": "SetDrawArea",
+        "early_alias": "_clipTo",
+        "candidates": 1,
+        "size": 756,
+        "aliases": {
+          "?SetDrawArea@DxLib@@YAHHHHH@Z": "DxGraphics.obj"
+        },
+        "compiled_from": "DxGraphics.obj",
+        "references_from_game": 4,
+        "highlow": 48,
+        "rel32": 7
+      },
+      {
+        "address": "0043f730",
+        "name": "ClsDrawScreen",
+        "early_alias": "_clearScreen",
+        "candidates": 2,
+        "size": 11,
+        "aliases": {
+          "?ClsDrawScreen@DxLib@@YAHXZ": "DxGraphics.obj"
+        },
+        "compiled_from": "DxGraphics.obj",
+        "references_from_game": 1,
+        "highlow": 0,
+        "rel32": 1
+      },
+      {
+        "address": "0043fad0",
+        "name": "SaveDrawScreenToPNG",
+        "early_alias": "_saveImage",
+        "candidates": 1,
+        "size": 45,
+        "aliases": {
+          "?SaveDrawScreenToPNG@DxLib@@YAHHHHHPBDH@Z": "DxGraphics.obj"
+        },
+        "compiled_from": "DxGraphics.obj",
+        "references_from_game": 1,
+        "highlow": 0,
+        "rel32": 1
+      },
+      {
+        "address": "00440160",
+        "name": "GetColor",
+        "early_alias": "_rgb",
+        "candidates": 1,
+        "size": 116,
+        "aliases": {
+          "?GetColor@DxLib@@YAKHHH@Z": "DxGraphics.obj"
+        },
+        "compiled_from": "DxGraphics.obj",
+        "references_from_game": 67,
+        "highlow": 2,
+        "rel32": 2
+      },
+      {
+        "address": "00444af0",
+        "name": "DrawCircle",
+        "early_alias": "_circle",
+        "candidates": 1,
+        "size": 1089,
+        "aliases": {
+          "?DrawCircle@DxLib@@YAHHHHHHH@Z": "DxGraphics.obj"
+        },
+        "compiled_from": "DxGraphics.obj",
+        "references_from_game": 4,
+        "highlow": 26,
+        "rel32": 18
+      },
+      {
+        "address": "00444f40",
+        "name": "DrawTriangle",
+        "early_alias": "_triangle",
+        "candidates": 1,
+        "size": 817,
+        "aliases": {
+          "?DrawTriangle@DxLib@@YAHHHHHHHHH@Z": "DxGraphics.obj"
+        },
+        "compiled_from": "DxGraphics.obj",
+        "references_from_game": 2,
+        "highlow": 14,
+        "rel32": 10
+      },
+      {
+        "address": "004455e0",
+        "name": "DrawGraphF",
+        "early_alias": "_sprite",
+        "candidates": 1,
+        "size": 854,
+        "aliases": {
+          "?DrawGraphF@DxLib@@YAHMMHH@Z": "DxGraphics.obj"
+        },
+        "compiled_from": "DxGraphics.obj",
+        "references_from_game": 15,
+        "highlow": 20,
+        "rel32": 14
+      },
+      {
+        "address": "00446750",
+        "name": "DrawRotaGraphF",
+        "early_alias": "_rotateSprite",
+        "candidates": 1,
+        "size": 1613,
+        "aliases": {
+          "?DrawRotaGraphF@DxLib@@YAHMMNNHHH@Z": "DxGraphics.obj"
+        },
+        "compiled_from": "DxGraphics.obj",
+        "references_from_game": 88,
+        "highlow": 20,
+        "rel32": 16
+      },
+      {
+        "address": "00446e20",
+        "name": "DrawModiGraphF",
+        "early_alias": "_warpSprite",
+        "candidates": 1,
+        "size": 86,
+        "aliases": {
+          "?DrawModiGraphF@DxLib@@YAHMMMMMMMMHH@Z": "DxGraphics.obj"
+        },
+        "compiled_from": "DxGraphics.obj",
+        "references_from_game": 3,
+        "highlow": 0,
+        "rel32": 1
+      },
+      {
+        "address": "00446f60",
+        "name": "DrawRectGraph",
+        "early_alias": "_spriteRegion",
+        "candidates": 1,
+        "size": 534,
+        "aliases": {
+          "?DrawRectGraph@DxLib@@YAHHHHHHHHHH@Z": "DxGraphics.obj"
+        },
+        "compiled_from": "DxGraphics.obj",
+        "references_from_game": 1,
+        "highlow": 35,
+        "rel32": 6
+      },
+      {
+        "address": "004481a0",
+        "name": "ScreenFlip",
+        "early_alias": "_flipScreen",
+        "candidates": 0,
+        "size": 5,
+        "aliases": {
+          "?ScreenFlip@DxLib@@YAHXZ": "DxGraphics.obj"
+        },
+        "compiled_from": "DxGraphics.obj",
+        "references_from_game": 1,
+        "highlow": 0,
+        "rel32": 1
+      },
+      {
+        "address": "004481d0",
+        "name": "SetGraphMode",
+        "early_alias": "_videoMode",
+        "candidates": 1,
+        "size": 391,
+        "aliases": {
+          "?SetGraphMode@DxLib@@YAHHHHH@Z": "DxGraphics.obj"
+        },
+        "compiled_from": "DxGraphics.obj",
+        "references_from_game": 1,
+        "highlow": 18,
+        "rel32": 7
+      },
+      {
+        "address": "0044ae40",
+        "name": "DrawBox",
+        "early_alias": "_rectangle",
+        "candidates": 1,
+        "size": 75,
+        "aliases": {
+          "?DrawBox@DxLib@@YAHHHHHHH@Z": "DxGraphics.obj"
+        },
+        "compiled_from": "DxGraphics.obj",
+        "references_from_game": 14,
+        "highlow": 0,
+        "rel32": 2
+      },
+      {
+        "address": "0044bbe0",
+        "name": "LoadGraph",
+        "early_alias": "_loadSprite",
+        "candidates": 1,
+        "size": 71,
+        "aliases": {
+          "?LoadGraph@DxLib@@YAHPBDH@Z": "DxGraphics.obj"
+        },
+        "compiled_from": "DxGraphics.obj",
+        "references_from_game": 60,
+        "highlow": 0,
+        "rel32": 3
+      },
+      {
+        "address": "0044c090",
+        "name": "DrawLine",
+        "early_alias": "_line",
+        "candidates": 1,
+        "size": 689,
+        "aliases": {
+          "?DrawLine@DxLib@@YAHHHHHHH@Z": "DxGraphics.obj"
+        },
+        "compiled_from": "DxGraphics.obj",
+        "references_from_game": 4,
+        "highlow": 15,
+        "rel32": 11
+      },
+      {
+        "address": "0044c350",
+        "name": "LoadGraphScreen",
+        "early_alias": "_drawImageFile",
+        "candidates": 1,
+        "size": 115,
+        "aliases": {
+          "?LoadGraphScreen@DxLib@@YAHHHPBDH@Z": "DxGraphics.obj"
+        },
+        "compiled_from": "DxGraphics.obj",
+        "references_from_game": 1,
+        "highlow": 0,
+        "rel32": 4
+      },
+      {
+        "address": "0044cd90",
+        "name": "DrawRectRotaGraph",
+        "early_alias": "_rotateCrop",
+        "candidates": 1,
+        "size": 105,
+        "aliases": {
+          "?DrawRectRotaGraph@DxLib@@YAHHHHHHHNNHHH@Z": "DxGraphics.obj"
+        },
+        "compiled_from": "DxGraphics.obj",
+        "references_from_game": 1,
+        "highlow": 0,
+        "rel32": 3
+      },
+      {
+        "address": "0044ce00",
+        "name": "DrawRectGraphF",
+        "early_alias": "_drawCrop",
+        "candidates": 1,
+        "size": 145,
+        "aliases": {
+          "?DrawRectGraphF@DxLib@@YAHMMHHHHHHH@Z": "DxGraphics.obj"
+        },
+        "compiled_from": "DxGraphics.obj",
+        "references_from_game": 34,
+        "highlow": 0,
+        "rel32": 5
+      },
+      {
+        "address": "0044cea0",
+        "name": "DrawRectExtendGraphF",
+        "early_alias": "_stretchCrop",
+        "candidates": 1,
+        "size": 106,
+        "aliases": {
+          "?DrawRectExtendGraphF@DxLib@@YAHMMMMHHHHHH@Z": "DxGraphics.obj"
+        },
+        "compiled_from": "DxGraphics.obj",
+        "references_from_game": 4,
+        "highlow": 0,
+        "rel32": 3
+      },
+      {
+        "address": "0044cf10",
+        "name": "DrawRectRotaGraphF",
+        "early_alias": "_rotateCropF",
+        "candidates": 1,
+        "size": 111,
+        "aliases": {
+          "?DrawRectRotaGraphF@DxLib@@YAHMMHHHHNNHHH@Z": "DxGraphics.obj"
+        },
+        "compiled_from": "DxGraphics.obj",
+        "references_from_game": 36,
+        "highlow": 0,
+        "rel32": 3
+      },
+      {
+        "address": "0044cf80",
+        "name": "SetDrawScreen",
+        "early_alias": "_resetSprite",
+        "candidates": 1,
+        "size": 1286,
+        "aliases": {
+          "?SetDrawScreen@DxLib@@YAHH@Z": "DxGraphics.obj"
+        },
+        "compiled_from": "DxGraphics.obj",
+        "references_from_game": 1,
+        "highlow": 66,
+        "rel32": 23
+      },
+      {
+        "address": "0044e4f0",
+        "name": "LoadDivGraph",
+        "early_alias": "_loadSheet",
+        "candidates": 1,
+        "size": 56,
+        "aliases": {
+          "?LoadDivGraph@DxLib@@YAHPBDHHHHHPAHH@Z": "DxGraphics.obj"
+        },
+        "compiled_from": "DxGraphics.obj",
+        "references_from_game": 6,
+        "highlow": 0,
+        "rel32": 1
+      },
+      {
+        "address": "0044f2e0",
+        "name": "GetActiveFlag",
+        "early_alias": "_isFocused",
+        "candidates": 0,
+        "size": 6,
+        "aliases": {
+          "?GetActiveFlag@DxLib@@YAHXZ": "DxWindow.obj"
+        },
+        "compiled_from": "DxWindow.obj",
+        "references_from_game": 1,
+        "highlow": 1,
+        "rel32": 0
+      },
+      {
+        "address": "0044f500",
+        "name": "SetMainWindowText",
+        "early_alias": "_caption",
+        "candidates": 2,
+        "size": 50,
+        "aliases": {
+          "?SetMainWindowText@DxLib@@YAHPBD@Z": "DxWindow.obj"
+        },
+        "compiled_from": "DxWindow.obj",
+        "references_from_game": 1,
+        "highlow": 6,
+        "rel32": 0
+      },
+      {
+        "address": "0044f540",
+        "name": "SetAlwaysRunFlag",
+        "early_alias": "_pauseOnBlur",
+        "candidates": 53,
+        "size": 12,
+        "aliases": {
+          "?SetAlwaysRunFlag@DxLib@@YAHH@Z": "DxWindow.obj"
+        },
+        "compiled_from": "DxWindow.obj",
+        "references_from_game": 1,
+        "highlow": 1,
+        "rel32": 0
+      },
+      {
+        "address": "0044f550",
+        "name": "SetWindowIconID",
+        "early_alias": "_limitFps",
+        "candidates": 1,
+        "size": 64,
+        "aliases": {
+          "?SetWindowIconID@DxLib@@YAHH@Z": "DxWindow.obj"
+        },
+        "compiled_from": "DxWindow.obj",
+        "references_from_game": 1,
+        "highlow": 6,
+        "rel32": 0
+      },
+      {
+        "address": "0044f5e0",
+        "name": "SetDXArchiveExtension",
+        "early_alias": "_archiveExtension",
+        "candidates": 0,
+        "size": 5,
+        "aliases": {
+          "?SetDXArchiveExtension@DxLib@@YAHPBD@Z": "DxWindow.obj"
+        },
+        "compiled_from": "DxWindow.obj",
+        "references_from_game": 1,
+        "highlow": 0,
+        "rel32": 1
+      },
+      {
+        "address": "004515e0",
+        "name": "ChangeWindowMode",
+        "early_alias": "_windowMode",
+        "candidates": 1,
+        "size": 143,
+        "aliases": {
+          "?ChangeWindowMode@DxLib@@YAHH@Z": "DxWindow.obj"
+        },
+        "compiled_from": "DxWindow.obj",
+        "references_from_game": 1,
+        "highlow": 9,
+        "rel32": 4
+      },
+      {
+        "address": "00451670",
+        "name": "SetWindowSizeExtendRate",
+        "early_alias": "_scaleScreen",
+        "candidates": 1,
+        "size": 150,
+        "aliases": {
+          "?SetWindowSizeExtendRate@DxLib@@YAHNN@Z": "DxWindow.obj"
+        },
+        "compiled_from": "DxWindow.obj",
+        "references_from_game": 3,
+        "highlow": 8,
+        "rel32": 1
+      },
+      {
+        "address": "00455890",
+        "name": "CreateFontToHandle",
+        "early_alias": "_newFont",
+        "candidates": 1,
+        "size": 100,
+        "aliases": {
+          "?CreateFontToHandle@DxLib@@YAHPBDHHHHHHH@Z": "DxFont.obj"
+        },
+        "compiled_from": "DxFont.obj",
+        "references_from_game": 5,
+        "highlow": 4,
+        "rel32": 2
+      },
+      {
+        "address": "0045e9d0",
+        "name": "DrawStringToHandle",
+        "early_alias": "_text",
+        "candidates": 1,
+        "size": 906,
+        "aliases": {
+          "?DrawStringToHandle@DxLib@@YAHHHPBDHHHH@Z": "DxFont.obj"
+        },
+        "compiled_from": "DxFont.obj",
+        "references_from_game": 19,
+        "highlow": 19,
+        "rel32": 16
+      },
+      {
+        "address": "0045ed60",
+        "name": "DrawFormatStringToHandle",
+        "early_alias": "_printText",
+        "candidates": 1,
+        "size": 82,
+        "aliases": {
+          "?DrawFormatStringToHandle@DxLib@@YAHHHHHPBDZZ": "DxFont.obj"
+        },
+        "compiled_from": "DxFont.obj",
+        "references_from_game": 26,
+        "highlow": 0,
+        "rel32": 2
+      },
+      {
+        "address": "0045eed0",
+        "name": "SetOutApplicationLogValidFlag",
+        "early_alias": "_fontMode",
+        "candidates": 16,
+        "size": 17,
+        "aliases": {
+          "?SetOutApplicationLogValidFlag@DxLib@@YAHH@Z": "DxLog.obj"
+        },
+        "compiled_from": "DxLog.obj",
+        "references_from_game": 1,
+        "highlow": 1,
+        "rel32": 0
+      },
+      {
+        "address": "0045f150",
+        "name": "GetNowCount",
+        "early_alias": "_tickCount",
+        "candidates": 1,
+        "size": 25,
+        "aliases": {
+          "?GetNowCount@DxLib@@YAHH@Z": "DxSystemWin.obj"
+        },
+        "compiled_from": "DxSystemWin.obj",
+        "references_from_game": 8,
+        "highlow": 2,
+        "rel32": 0
+      },
+      {
+        "address": "0045f280",
+        "name": "SRand",
+        "early_alias": "_seedRng",
+        "candidates": 11,
+        "size": 16,
+        "aliases": {
+          "?SRand@DxLib@@YAHH@Z": "DxSystemWin.obj"
+        },
+        "compiled_from": "DxSystemWin.obj",
+        "references_from_game": 1,
+        "highlow": 0,
+        "rel32": 1
+      },
+      {
+        "address": "0045f290",
+        "name": "GetRand",
+        "early_alias": "_GetRand",
+        "candidates": 1,
+        "size": 32,
+        "aliases": {
+          "?GetRand@DxLib@@YAHH@Z": "DxSystemWin.obj"
+        },
+        "compiled_from": "DxSystemWin.obj",
+        "references_from_game": 97,
+        "highlow": 0,
+        "rel32": 3
+      },
+      {
+        "address": "00461b90",
+        "name": "CheckHitKey",
+        "early_alias": "_keyDown",
+        "candidates": 1,
+        "size": 65,
+        "aliases": {
+          "?CheckHitKey@DxLib@@YAHH@Z": "DxInput.obj"
+        },
+        "compiled_from": "DxInput.obj",
+        "references_from_game": 14,
+        "highlow": 3,
+        "rel32": 4
+      },
+      {
+        "address": "00461be0",
+        "name": "GetHitKeyStateAll",
+        "early_alias": "_readKeys",
+        "candidates": 1,
+        "size": 80,
+        "aliases": {
+          "?GetHitKeyStateAll@DxLib@@YAHPAD@Z": "DxInput.obj"
+        },
+        "compiled_from": "DxInput.obj",
+        "references_from_game": 1,
+        "highlow": 3,
+        "rel32": 4
+      },
+      {
+        "address": "00461c30",
+        "name": "GetJoypadInputState",
+        "early_alias": "_readPad",
+        "candidates": 1,
+        "size": 517,
+        "aliases": {
+          "?GetJoypadInputState@DxLib@@YAHH@Z": "DxInput.obj"
+        },
+        "compiled_from": "DxInput.obj",
+        "references_from_game": 3,
+        "highlow": 6,
+        "rel32": 5
+      },
+      {
+        "address": "00461e40",
+        "name": "SetJoypadDeadZone",
+        "early_alias": "_pollDevices",
+        "candidates": 1,
+        "size": 293,
+        "aliases": {
+          "?SetJoypadDeadZone@DxLib@@YAHHN@Z": "DxInput.obj"
+        },
+        "compiled_from": "DxInput.obj",
+        "references_from_game": 3,
+        "highlow": 5,
+        "rel32": 4
+      },
+      {
+        "address": "00462380",
+        "name": "DeleteGraph",
+        "early_alias": "_releaseImage",
+        "candidates": 2,
+        "size": 14,
+        "aliases": {
+          "?DeleteGraph@DxLib@@YAHHH@Z": "DxGraphics.obj",
+          "?DeleteSoundMem@DxLib@@YAHHH@Z": "DxSound.obj"
+        },
+        "compiled_from": "DxSound.obj",
+        "references_from_game": 1,
+        "highlow": 0,
+        "rel32": 1
+      },
+      {
+        "address": "00464860",
+        "name": "ChangeVolumeSoundMem",
+        "early_alias": "_volume",
+        "candidates": 1,
+        "size": 313,
+        "aliases": {
+          "?ChangeVolumeSoundMem@DxLib@@YAHHH@Z": "DxSound.obj"
+        },
+        "compiled_from": "DxSound.obj",
+        "references_from_game": 4,
+        "highlow": 10,
+        "rel32": 4
+      },
+      {
+        "address": "004649a0",
+        "name": "SetFrequencySoundMem",
+        "early_alias": "_pitch",
+        "candidates": 1,
+        "size": 171,
+        "aliases": {
+          "?SetFrequencySoundMem@DxLib@@YAHHH@Z": "DxSound.obj"
+        },
+        "compiled_from": "DxSound.obj",
+        "references_from_game": 2,
+        "highlow": 5,
+        "rel32": 1
+      },
+      {
+        "address": "00464a50",
+        "name": "ResetFrequencySoundMem",
+        "early_alias": "_originalPitch",
+        "candidates": 1,
+        "size": 115,
+        "aliases": {
+          "?ResetFrequencySoundMem@DxLib@@YAHH@Z": "DxSound.obj"
+        },
+        "compiled_from": "DxSound.obj",
+        "references_from_game": 1,
+        "highlow": 5,
+        "rel32": 1
+      },
+      {
+        "address": "00466630",
+        "name": "StopSoundMem",
+        "early_alias": "_stopSound",
+        "candidates": 1,
+        "size": 286,
+        "aliases": {
+          "?StopSoundMem@DxLib@@YAHH@Z": "DxSound.obj"
+        },
+        "compiled_from": "DxSound.obj",
+        "references_from_game": 9,
+        "highlow": 5,
+        "rel32": 3
+      },
+      {
+        "address": "00468ac0",
+        "name": "CheckSoundMem",
+        "early_alias": "_isPlaying",
+        "candidates": 1,
+        "size": 247,
+        "aliases": {
+          "?CheckSoundMem@DxLib@@YAHH@Z": "DxSound.obj"
+        },
+        "compiled_from": "DxSound.obj",
+        "references_from_game": 10,
+        "highlow": 5,
+        "rel32": 2
+      },
+      {
+        "address": "00469b80",
+        "name": "PlaySoundMem",
+        "early_alias": "_startSound",
+        "candidates": 1,
+        "size": 374,
+        "aliases": {
+          "?PlaySoundMem@DxLib@@YAHHHH@Z": "DxSound.obj"
+        },
+        "compiled_from": "DxSound.obj",
+        "references_from_game": 130,
+        "highlow": 11,
+        "rel32": 10
+      },
+      {
+        "address": "0046a200",
+        "name": "LoadSoundMem",
+        "early_alias": "_loadSound",
+        "candidates": 0,
+        "size": 5,
+        "aliases": {
+          "?LoadSoundMem@DxLib@@YAHPBDHH@Z": "DxSound.obj"
+        },
+        "compiled_from": "DxSound.obj",
+        "references_from_game": 19,
+        "highlow": 0,
+        "rel32": 1
+      },
+      {
+        "address": "0046b1e0",
+        "name": "LoadBGM",
+        "early_alias": "_loadStream",
+        "candidates": 1,
+        "size": 85,
+        "aliases": {
+          "?LoadBGM@DxLib@@YAHPBD@Z": "DxSound.obj"
+        },
+        "compiled_from": "DxSound.obj",
+        "references_from_game": 11,
+        "highlow": 6,
+        "rel32": 1
+      }
+    ],
+    "globals": {
+      "objects": 154,
+      "bytes": 2401507,
+      "between_objects": 38,
+      "start": 9095544,
+      "end_exclusive": 11497089,
+      "references": 9221,
+      "distinct_targets": 556,
+      "name_cursor": {
+        "column": 10655180,
+        "row": 10655181
+      }
+    },
+    "pdb_matches_native_image": true
+  },
+  "dx_entries": 59,
+  "dx_bytes": 14053,
+  "normalization": {
+    "native_sha256": "4c4b07479e79b6486695fe3f4ec7694ee10d0511c000e632bf5229f8877ec5da",
+    "final_sha256": "bf2f972be20f07c84e17aaa3be82bed1e637eb201349e6adf88ea9ce91ca57d6",
+    "fields": [
+      {
+        "field": ".rsrc.VirtualSize",
+        "offset": 632,
+        "size": 4,
+        "before": "00130000",
+        "after": "00130000"
+      },
+      {
+        "field": "ICON.CodePage",
+        "offset": 2642624,
+        "size": 4,
+        "before": "e4040000",
+        "after": "e4040000"
+      },
+      {
+        "field": "GROUP_ICON.CodePage",
+        "offset": 2642640,
+        "size": 4,
+        "before": "e4040000",
+        "after": "e4040000"
+      },
+      {
+        "field": "MANIFEST.CodePage",
+        "offset": 2642656,
+        "size": 4,
+        "before": "e4040000",
+        "after": "e4040000"
+      },
+      {
+        "field": "COFF.TimeDateStamp",
+        "offset": 264,
+        "size": 4,
+        "before": "3dde326b",
+        "after": "ea5aa954"
+      },
+      {
+        "field": "Debug.TimeDateStamp",
+        "offset": 2107876,
+        "size": 4,
+        "before": "3dde326b",
+        "after": "ea5aa954"
+      },
+      {
+        "field": "CodeView.GUID",
+        "offset": 2515140,
+        "size": 16,
+        "before": "9adcb7e3a587ed4b893167936e238ae0",
+        "after": "bb9fdc1c35f4d84fa96b111f6286e133"
+      },
+      {
+        "field": "CodeView.Age",
+        "offset": 2515156,
+        "size": 4,
+        "before": "01000000",
+        "after": "02020000"
+      },
+      {
+        "field": "OptionalHeader.CheckSum",
+        "offset": 344,
+        "size": 4,
+        "before": "b87e2a00",
+        "after": "d4352b00"
+      }
+    ],
+    "changed_offsets": [
+      264,
+      265,
+      266,
+      267,
+      344,
+      345,
+      346,
+      2107876,
+      2107877,
+      2107878,
+      2107879,
+      2515140,
+      2515141,
+      2515142,
+      2515143,
+      2515144,
+      2515145,
+      2515146,
+      2515147,
+      2515148,
+      2515149,
+      2515150,
+      2515151,
+      2515152,
+      2515153,
+      2515154,
+      2515155,
+      2515156,
+      2515157
+    ]
+  },
+  "full_file_equal": true
+}

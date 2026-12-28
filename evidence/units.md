@@ -6,11 +6,11 @@ Windows 从 `0x0053E12E` 的运行库启动代码进入。CRT 初始化完成后
 
 ## 哪段代码在哪个文件
 
-表格按 LINK 接收对象文件的顺序排列。VCBuild 日志里的编译进度可能与此相反。编号对应[函数表](functions.tsv)，从 0 开始。地址按映像基址 `0x00400000` 计算，长度只计函数体。
+表格按 LINK 接收对象文件的顺序排列。VCBuild 日志里的编译进度可能与此相反。编号对应[函数表](functions.tsv)，从 0 开始。地址按映像基址 `0x00400000` 计算，长度只计函数体。编号 98 的 moveBossTo 在 Main.cpp 中定义，最终地址落在两段 Boss 代码之间。编译单元、源码定义顺序和成品地址顺序是三个不同概念。
 
 | 编译单元 | 函数编号 | 首地址 | 函数体字节 | 职责 |
 |---|---:|---:|---:|---|
-| [Main.cpp](../Illusion/Main.cpp) | 0–3 | 00401000 | 1,100 | 全局对象、初始化、主循环和帧计时 |
+| [Main.cpp](../Illusion/Main.cpp) | 0–3、98 | 00401000 | 1,306 | 全局对象、初始化、帧计时与 moveBossTo |
 | [Entry.cpp](../Illusion/Entry.cpp) | 4 | 00401460 | 90 | WinMain、保存及退出 |
 | [Bullet.cpp](../Illusion/Bullet.cpp) | 5–6 | 004014f0 | 15,589 | 弹和激光的运动 |
 | [Enemy.cpp](../Illusion/Enemy.cpp) | 7–11 | 00405340 | 12,662 | 敌机创建、轨迹和击破 |
@@ -26,7 +26,7 @@ Windows 从 `0x0053E12E` 的运行库启动代码进入。CRT 初始化完成后
 | [File.cpp](../Illusion/File.cpp) | 66–78 | 004266b0 | 5,269 | 存档、设置、回放及资源加载 |
 | [Math.cpp](../Illusion/Math.cpp) | 79–86 | 00427c00 | 696 | 随机数、数值运算及消弹特效 |
 | [System.cpp](../Illusion/System.cpp) | 87–92 | 00427ef0 | 1,742 | 音量、播放、记录及返回标题 |
-| [Boss.cpp](../Illusion/Boss.cpp) | 93–99 | 004285f0 | 12,128 | Boss 阶段、符卡及移动 |
+| [Boss.cpp](../Illusion/Boss.cpp) | 93–97、99 | 004285f0 | 11,922 | Boss 阶段、符卡及漫游 |
 | [BossShot.cpp](../Illusion/BossShot.cpp) | 100 | 0042b910 | 71,343 | Boss 弹幕 |
 
 ## 头文件与全局数据

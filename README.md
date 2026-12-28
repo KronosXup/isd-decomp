@@ -1,41 +1,52 @@
-# ISD!! 1.30 · C++ 源码重建
+# ISD!! 1.30 的 C++ 反编译
 
-[《ILLUSION - Super Dimension.》](https://enamel9x.doorblog.jp/archives/1618118.html)是えなめる（ENAMEL SWORD！）制作的弹幕射击游戏。这个非官方工程从 Windows 版 1.30 的程序出发，用 18 个 C++ 编译单元和一份 Visual C++ 2008 解决方案重建游戏。
+[《ILLUSION - Super Dimension.》](https://enamel9x.doorblog.jp/archives/1618118.html)是えなめる制作的原创弹幕射击游戏，简称 **ISD!!**。画面里是火柴人、满屏的子弹和很长很长的分数。这里重建的是 2015 年 1 月发布的日文 Windows 版 1.30。
 
-**可以复编出与原版逐字节一致的 Illusion.exe。** 验收对象是经过[五库处理和九项字段还原](evidence/build.md)的最终副本。原始 LINK 输出、嵌入清单后的成品和最终副本都单独保留。完全省去静态库处理的[另一组实验](evidence/phase13.md)还没有达成整文件匹配。
+**这个工程可以从 C++ 重新编译出与发行版逐字节相同的 Illusion.exe。** 使用 Visual C++ 2008 SP1 和官方 DxLib 3.13d 无模型开发包，原生 Windows 编出的代码、游戏数据和资源已经一致。本轮还剩 29 个字节，分别记录构建时间、调试文件身份和校验和。在副本上还原这五项，2,767,872 个字节全部相同，没有跳过任何区间。
 
-| 比较对象 | 实测结果 |
+想先了解这件事有多难，可以看[从发行包到可复编工程](docs/history.md)。想自己验证，直接看[构建指南](BUILDING.md)。
+
+## 从一局游戏读起
+
+从[主循环](Illusion/Entry.cpp)进入 [stepFrame](Illusion/Main.cpp)。一帧内要推进敌机、弹幕、道具与判定，随后把状态画到屏幕上。回放会按记录的按键驱动这些逻辑，屏幕上的一行数字有时也会影响结果。
+
+例如，为什么同一份通关录像，打开道具得分显示后会在第五关打完最后一条命？[道具代码](Illusion/Item.cpp)让得分飘字暂时占着道具的位置。新道具找到了不同的空位，顺序一换，先加倍率还是先拿分也跟着变。同一局只切换这个选项，第 8,165 帧的得分就相差 13,416,510。细节见[回放时怎样判断有没有跑偏](docs/behavior.md)。
+
+| 从哪里开始 | 可以查什么 |
 |---|---|
-| 游戏代码 | 101 个函数，连同跳转表和对齐共 246,128 字节一致 |
-| 原生成品的 `.text` | 2,105,856 字节一致，包含游戏、DxLib 和运行库代码 |
-| 最终文件 | 两次构建各 2,767,872 字节，逐字节比较差异为 0，没有忽略区间 |
+| [18 个编译单元](evidence/units.md) | 各个 CPP 的分工、函数编号和地址 |
+| [101 个游戏函数](evidence/functions.tsv) | 函数名、真实入口、长度、COFF 名和文件 |
+| [154 个全局对象](evidence/globals.tsv) | 状态对象的类型、大小、地址与数组维数 |
+| [59 个库入口](evidence/dx.tsv) | 早期暂名、核验后的 DxLib 符号、库成员 |
+| [怎样把函数排回正确位置](docs/order.md) | 同一段代码换个顺序会改变什么，如何把最后两处排回去 |
+| [原生构建验收](evidence/build.md) | 29 字节分别在哪里，怎样独立检查整份文件 |
 
-1.30 原版和两份最终文件的 SHA-256 均为 `bf2f972be20f07c84e17aaa3be82bed1e637eb201349e6adf88ea9ce91ca57d6`。
+## 三个容易混淆的结果
 
-## 从一帧读起
+| 问题 | 这次实际核对的结果 |
+|---|---|
+| 游戏逻辑编对了吗 | 101 个函数连同跳转表和对齐，连续 246,128 字节一致 |
+| 包括库在内的代码编对了吗 | 文件中整个 `.text` 的 2,105,856 字节一致，包含所有已绑定的地址 |
+| 整个 EXE 相同吗 | 原生 Windows 本次成品差 29 字节。恢复五项历史标识后相同。Wine 另有四个资源描述字段要还原 |
 
-[Entry.cpp](Illusion/Entry.cpp) 的 `WinMain` 很短。按下 F12 跳出主循环，接下来先保存分数，再关闭 DxLib。真正的一帧在 [Main.cpp](Illusion/Main.cpp) 的 `stepFrame` 里。
+两份最终文件可以直接逐字节比较。原版与复编成品的共同 SHA-256 如下。
 
-- 想看一发子弹从哪里来，可以从 [Stage.cpp](Illusion/Stage.cpp) 的关卡事件跟到 [EnemyShot.cpp](Illusion/EnemyShot.cpp) 或 [BossShot.cpp](Illusion/BossShot.cpp)，再看 [Bullet.cpp](Illusion/Bullet.cpp) 怎样移动它。
-- 想看判定和画面怎样衔接，可以对照 [Collision.cpp](Illusion/Collision.cpp) 的 `simulateField` 和 [Draw.cpp](Illusion/Draw.cpp) 的 `RenderGame`。主循环会先按 `stepsPerFrame` 推进逻辑，再画一帧。
-- 想从反汇编地址找到函数，可以查[函数表](evidence/functions.tsv)、[全局变量表](evidence/globals.tsv)和[文件分工](evidence/units.md)。
+```text
+bf2f972be20f07c84e17aaa3be82bed1e637eb201349e6adf88ea9ce91ca57d6
+```
 
-函数名、类型和文件边界是根据编译结果推定的。所核验的发行包里没有工程源码，字节一致也无法唯一确定原来的写法。
+## 复编与资料
 
-## 复编
-
-先备好自己的 `ISD_v130.zip`，按[构建指南](BUILDING.md)准备 Linux 环境。从源码根目录运行下列命令，把最后一行的路径换成本机原包的位置。`--download` 只从微软和 DxLib 官网获取缺少的构建依赖，四份合计约 2 GB。
+需要自备 `ISD_v130.zip`。在 Linux 上安装 Wine、Bubblewrap、7-Zip 和 Python 3.11 或更新版本，按[输入清单](BUILDING.md)将三份官方工具归档放入 `.local/archives/`。第一次核验通常从这里开始。
 
 ```bash
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python -IB rebuild.py --original /path/to/ISD_v130.zip --download
+.venv/bin/python -IB rebuild.py --original /path/to/ISD_v130.zip --out .local/first
 ```
 
-脚本先核验本地程序，从它的图标资源生成 ICO。随后分别从源码、从解压后的独立 VS2008 工程构建，在两次构建退出后核对完整文件。默认在 `.local/runs/` 下新建目录，结束时打印本机解决方案和比较报告的位置。
+默认执行两次隔离复编，一次从源码准备工程，一次重新解压工程包。加上 `--windows` 可以准备独立的 Windows 来宾复编材料。只核对一个已有文件用 [verify.py](verify.py)，无需准备工具链。
 
-已有离线依赖、只想核对某份 EXE，或者要运行静音测试，见[构建与独立复验](BUILDING.md)。另提供[官方无模型库对照工程的生成方法](BUILDING.md#直接使用无模型发行包)。这条路径可在 VC2008 中直接使用全部 14 个发行库，尚未实现整文件一致。
+项目使用原厂编译器、链接器与 14 份未改写的官方静态库，显式提供 101 项 `/ORDER`。源码的函数名、文件边界和部分写法来自反推，无法由字节一致唯一确定作者当年的工程。复编没有使用原作者的开发源码或 PDB。
 
-## 来源与范围
-
-这是独立重建的研究工程。源码包不含原作程序、图标文件、图像包、音乐、存档、静态库或微软工具链。代码仍包含原作程序需要的文字和数值。当前没有为重建代码指定开源许可证，详见[第三方组件和授权状态](THIRD_PARTY.md)。
+这是非官方研究工程。源码包不含原版程序、图标、图像、音乐、存档、预编译库或微软 SDK。重建代码仍含原作文字和关卡数据，尚未指定开源许可证。请先看[第三方依赖与授权状态](THIRD_PARTY.md)。
