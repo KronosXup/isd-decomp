@@ -23,9 +23,10 @@ from original import ENTRY, extract_icon, icon_from_zip, reference
 from shared import TARGET_SIZE, digest, tsv
 from solution import ICON_SHA256, check_icon
 
+import nomodel
 from package import pack, selected
 
-ORIGINAL = None
+ORIGINAL = NOMODEL = SEVENZIP = None
 
 
 class SourceTests(unittest.TestCase):
@@ -140,6 +141,37 @@ class SourceTests(unittest.TestCase):
         self.assertEqual((len(icon), digest(icon)), (4286, ICON_SHA256))
         self.assertEqual(icon, extract_icon(reference(ORIGINAL)))
 
+    def test_nomodel_project(self):
+        xml = nomodel.project_xml(ROOT / "Illusion/Illusion.vcproj")
+        self.assertEqual(digest(xml), "2565866ecfaaa52efc8c6500eab1584575855764b06b371e0b7e93f495aee6cb")
+        self.assertEqual(xml.count(b'.lib"'), 14)
+        for flag in (
+            b"AdditionalDependencies",
+            b"DX_NON_MODEL",
+            b"GenerateMapFile",
+            b"SetChecksum",
+            b"CommandLine=",
+        ):
+            self.assertNotIn(flag, xml)
+        invalid = self.work / "other.exe"
+        invalid.write_bytes(b"not the requested 3.13d package")
+        with self.assertRaisesRegex(ValueError, "DxLibNoneModel"):
+            nomodel.prepare(ORIGINAL, invalid, self.work / "wrong")
+
+    def test_real_nomodel(self):
+        if NOMODEL is None:
+            self.skipTest("pass --original and --nomodel for the official no-model package")
+        project = self.work / "Windows project"
+        files = nomodel.prepare(ORIGINAL, NOMODEL, project, SEVENZIP)
+        self.assertEqual(len(files), 45)
+        self.assertEqual(
+            files["DxLib/DxLib.lib"], "f85809dc6d21bed93ffdca0f4f6d2bb464dd48bcd3b1b8848ea607161e184dd7"
+        )
+        self.assertEqual(
+            files["DxLib/DxUseCLib.lib"], "d1509ac803665b1dec063255e87f0a2654384f2d354ffaa459e19fb089910209"
+        )
+        self.assertEqual(files["Illusion/Illusion.ico"], ICON_SHA256)
+
     def test_interrupted_or_invalid_download_does_not_poison_cache(self):
         class Reply(io.BytesIO):
             @staticmethod
@@ -212,6 +244,10 @@ class SourceTests(unittest.TestCase):
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--original", type=Path)
+    cli.add_argument("--nomodel", type=Path)
+    cli.add_argument("--sevenzip", type=Path)
     args, remaining = cli.parse_known_args()
-    ORIGINAL = args.original
+    if args.nomodel and not args.original:
+        cli.error("--nomodel requires --original")
+    ORIGINAL, NOMODEL, SEVENZIP = args.original, args.nomodel, args.sevenzip
     unittest.main(argv=[sys.argv[0], *remaining])

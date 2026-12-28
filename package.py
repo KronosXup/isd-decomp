@@ -16,7 +16,7 @@ from solution import check_solution
 FILES = {
     "": """
         .gitattributes .gitignore README.md BUILDING.md THIRD_PARTY.md
-        Illusion.sln build.py cold.py package.py rebuild.py requirements.txt
+        Illusion.sln build.py cold.py nomodel.py package.py rebuild.py requirements.txt
         test_phase12.py test_source.py verify.py
     """,
     "Illusion": """
@@ -41,6 +41,7 @@ FILES = {
 EXECUTABLE = {
     "build.py",
     "cold.py",
+    "nomodel.py",
     "package.py",
     "rebuild.py",
     "test_phase12.py",
