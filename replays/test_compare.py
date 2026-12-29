@@ -231,6 +231,45 @@ class ReplayTest(unittest.TestCase):
         self.assertFalse(r["passed"])
         self.assertTrue(r["same_core_and_geometry"])
 
+    def test_recorded_game_over_is_not_a_stage_clear(self):
+        for stage in (1, 5, 7):
+            b = tape()
+            at = len(b) - 1241 + 112 * (stage - 1)
+            b[at + 3] = stage
+            b[at + 5] = 255
+            b[at + 80] = 19
+            rows = frames()
+            rows[:, 3] = stage
+            rows[-1, 80] = 19
+            check = checkpoints(b, rows)
+            self.assertEqual(check["stage_checks"], [])
+            self.assertEqual(check["recorded_end"], {
+                "kind": "out", "stage": stage, "expected_frame": 6, "matched": True,
+            })
+            self.assertEqual(check["final"]["different"], [])
+            rows[-1, 80] = 20
+            self.assertEqual(checkpoints(b, rows)["final"]["different"], ["score"])
+            rows[-1, 3] = 3
+            self.assertFalse(checkpoints(b, rows)["recorded_end"]["matched"])
+            rows[-2, 5] = 255
+            self.assertFalse(checkpoints(b, rows[:-1])["recorded_end"]["matched"])
+
+    def test_recorded_clear_has_a_distinct_playback_endpoint(self):
+        n = 1817
+        b = bytearray(1281 + n * 5)
+        struct.pack_into("<I", b, 31, n)
+        b[35 + n] = 255
+        struct.pack_into("<d", b, len(b) - 9, 1.3)
+        b[len(b) - 1241 + 9 * 112 + 3] = 10
+        rows = frames()
+        self.assertFalse(checkpoints(b, rows)["recorded_end"]["matched"])
+        rows[-1, 3] = 10
+        rows[-1, 5] = 0
+        rows[-1, 502] = 1
+        self.assertTrue(checkpoints(b, rows)["recorded_end"]["matched"])
+        rows[-2] = rows[-1]
+        self.assertFalse(checkpoints(b, rows[:-1])["recorded_end"]["matched"])
+
     def test_snapshot_is_after_stage_change(self):
         b = tape()
         pos = len(b) - 1241

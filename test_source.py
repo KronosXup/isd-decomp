@@ -362,6 +362,37 @@ class SourceTests(unittest.TestCase):
         self.assertEqual(saved["stages"]["release"]["sha256"], TARGET_SHA256)
         self.assertEqual(saved["source"]["archive_code_verified"], 3906)
 
+    def test_no_order_replay_records(self):
+        cases = list(tsv("replay-noorder.tsv"))
+        target = load_json(ROOT / "evidence/accepted.json")["stages"]["native"]["sha256"]
+        self.assertEqual(len(cases), 9)
+        self.assertEqual(sum(int(r["frames"]) for r in cases), 322970)
+        self.assertEqual(sum(r["end"] == "clear" for r in cases), 3)
+        self.assertEqual(sum(r["source"] == "simulation" for r in cases), 8)
+        for k in ("tape_sha256", "inputs_sha256"):
+            self.assertEqual(len({r[k] for r in cases}), len(cases))
+        for row in cases:
+            with self.subTest(sample=row["case"]):
+                self.assertEqual(row["retail_sha256"], TARGET_SHA256)
+                self.assertEqual(row["native_sha256"], target)
+                self.assertEqual(row["passed"], "1")
+                self.assertEqual(row["same_endpoint"], "1")
+                self.assertEqual(row["frames"], row["expected_end_frame"])
+                self.assertEqual(row["end"], row["recorded_end"])
+                self.assertEqual(row["stage"], row["recorded_end_stage"])
+                self.assertEqual(row["matched_transitions"], row["stored_transitions"])
+                for field in ("core", "objects", "input", "enemies_all", "items_all",
+                              "bullets_except_color", "lasers_except_color", "shots_except_color"):
+                    self.assertEqual(row[field + "_diff"], "0")
+                for field in ("core_sha256", "geometry_sha256"):
+                    self.assertEqual(row[field + "_a"], row[field + "_b"])
+                if row["case"] == "author":
+                    self.assertEqual(row["final_diff"], "score")
+                    self.assertNotEqual(row["score"], row["recorded_score"])
+                else:
+                    self.assertEqual(row["final_diff"], "")
+                    self.assertEqual(row["score"], row["recorded_score"])
+
     def test_replay_records(self):
         second = load_json(ROOT / "evidence/replay-build.json")
         tally = load_json(ROOT / "evidence/replay-summary.json")

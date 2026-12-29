@@ -38,7 +38,7 @@ FILES = {
     "docs": "history.md order.md behavior.md",
     "evidence": """
         runs.tsv fields.tsv layout.tsv trials.tsv replay.tsv accepted.json wine-pdb.json
-        replay-bundled.tsv replay-bundled.json
+        replay-bundled.tsv replay-bundled.json replay-noorder.tsv
         replay-build.json replay-summary.json replay-final.tsv replay-saved.tsv replay-stock.tsv replay-controls.tsv
         solution.sha256 build.md dx.tsv functions.tsv globals.tsv literals.tsv phase13.md phase13.tsv strings.tsv text.tsv units.md
     """,

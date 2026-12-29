@@ -71,13 +71,21 @@ def checkpoints(tape, rows):
             "different": [key for key in values if values[key] != played.get(key)],
         }
 
+    # In a recorded loss, saveReplay writes the current stage into its own slot.
+    # Its segment still refers to the previous transition, not to the last input.
     stages = []
+    lost = None
     for i in (0, 1, 2, 3, 4, 6):
         saved = slot(i)
         if not saved[3]:
             continue
         if saved[3] != i + 1:
             raise ValueError("unexpected stage in replay")
+        if saved[5] == 255 and not slot(9)[3]:
+            if lost is not None:
+                raise ValueError("multiple terminal snapshots")
+            lost = saved
+            continue
         # Stage::endWave captured the pre-increment runFrame. After that update the observer
         # sees frame f+1 and the next stage. Do not substitute the last row of the old stage.
         f = number(saved, 52)
@@ -94,11 +102,34 @@ def checkpoints(tape, rows):
                 **examine(saved, rows[f] if found else None),
             }
         )
-    clear = bool(rows[-1, 502] and rows[-1, 3] == 10)
+    last = rows[-1]
+    clear = bool(last[502] and last[3] == 10)
+    if lost is not None:
+        kind = "out"
+        final = lost
+        expected = n
+        found = bool(len(rows) == n and last[5] == 255 and last[3] == lost[3])
+    elif slot(9)[3] == 10:
+        kind = "clear"
+        final = slot(9)
+        # ISD 1.30 stores the tape at credits tick 2700 and ends playback at 889.
+        expected = n - 1811
+        found = bool(clear and len(rows) == expected)
+    else:
+        kind = None
+        final = slot(9)
+        expected = None
+        found = False
     return {
         "header_frames": n,
         "stage_checks": stages,
-        "final": examine(slot(9), rows[-1] if clear else None),
+        "recorded_end": {
+            "kind": kind,
+            "stage": final[3] if kind else None,
+            "expected_frame": expected,
+            "matched": found,
+        },
+        "final": examine(final, last if found or (clear and kind == "clear") else None),
     }
 
 
