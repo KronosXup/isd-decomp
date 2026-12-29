@@ -12,7 +12,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from compare import CORE, GEOMETRY, Trace, compare, segments, sha, summary
-from recorded import checkpoints, credits, replay_length
+from recorded import FRAME_SLOTS, MAX_TAPE_BYTES, checkpoints, credits, full_replay, replay_length
 from suite import cases
 
 
@@ -83,6 +83,47 @@ class ReplayTest(unittest.TestCase):
         self.assertEqual(r["changed_offsets"], [])
         self.assertEqual(sum(b - a for a, b in CORE), 491)
         self.assertEqual(sum(b - a for a, b in GEOMETRY), 80)
+
+    def test_external_full_replay(self):
+        for level in range(4):
+            for ship in range(2):
+                data = tape()
+                start = len(data) - 9 - 112
+                data[start + 2 : start + 5] = bytes([level, 7 if level == 3 else 1, ship])
+                before = bytes(data)
+                self.assertEqual(full_replay(data), 6)
+                self.assertEqual(data, before)
+
+    def test_terminator_must_fit_in_fixed_arrays(self):
+        for n in (FRAME_SLOTS - 1, FRAME_SLOTS):
+            data = bytearray(35 + 5 * (n + 1) + 11 * 112 + 9)
+            struct.pack_into("<I", data, 31, n)
+            data[35 + n] = 255
+            struct.pack_into("<d", data, len(data) - 9, 1.30)
+            data[-9 - 112 + 3] = 1
+            if n < FRAME_SLOTS:
+                self.assertEqual(len(data), MAX_TAPE_BYTES)
+                self.assertEqual(full_replay(data), n)
+            else:
+                with self.assertRaisesRegex(ValueError, "length"):
+                    full_replay(data)
+
+    def test_external_invalid_header(self):
+        good = tape()
+        start = len(good) - 9 - 112
+        good[start + 3] = 1
+        for i, value in (
+            (28, 2), (29, 1), (30, 1), (35, 128),
+            (start + 2, 4), (start + 3, 7), (start + 4, 2), (-1, 2),
+        ):
+            with self.subTest(offset=i):
+                b = good.copy()
+                b[i] = value
+                with self.assertRaises(ValueError):
+                    full_replay(b)
+        for b in (good[:-1], good + b"X", b""):
+            with self.assertRaises(ValueError):
+                full_replay(b)
 
     def test_gap_input_and_unfinished(self):
         for col, value in (

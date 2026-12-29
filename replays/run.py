@@ -7,7 +7,6 @@ import shutil
 import subprocess
 import sys
 import time
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
@@ -17,6 +16,7 @@ ROOT = HERE.parent
 sys.path[:0] = [str(HERE), str(ROOT), str(ROOT / "checks"), str(ROOT / "tools")]
 from compare import RETAIL, Trace, compare
 from original import reference
+from recorded import MAX_TAPE_BYTES, full_replay
 from shared import digest, dump, file_hash, fresh, inventory, require
 from smoke import FILES
 
@@ -52,7 +52,11 @@ def prepare(a, tmp):
             value = z.read("ISD_v130/" + leaf)
             require(digest(value) == expected, leaf + " 不匹配")
             assets[leaf] = value
-        if a.replay in IN_BOX:
+        if a.replay_file is not None:
+            with a.replay_file.open("rb") as stream:
+                tape = stream.read(MAX_TAPE_BYTES + 1)
+            full_replay(tape)
+        elif a.replay in IN_BOX:
             matches = [
                 b
                 for n in z.namelist()
@@ -226,7 +230,9 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     for name in ("original", "build", "out"):
         cli.add_argument("--" + name, type=Path, required=True)
-    cli.add_argument("--replay", choices=tuple(IN_BOX) + tuple(OTHER), default="author")
+    selection = cli.add_mutually_exclusive_group()
+    selection.add_argument("--replay", choices=tuple(IN_BOX) + tuple(OTHER))
+    selection.add_argument("--replay-file", type=Path, help="本机 ISD 1.30 正篇或 Extra 的原始 .rpy")
     cli.add_argument("--rate", type=int, choices=(1, 4, 20), default=20)
     cli.add_argument("--points", type=int, choices=(0, 1))
     cli.add_argument(
@@ -241,6 +247,10 @@ def main():
     )
     cli.add_argument("--xvfb-bin", type=Path)
     a = cli.parse_args()
+    if a.replay_file is not None and a.fixtures:
+        cli.error("--replay-file 和 --fixtures 不能同时使用")
+    if a.replay is None:
+        a.replay = "external" if a.replay_file is not None else "author"
     if a.late_fast and a.rate == 1:
         cli.error("--late-fast 仅用于快进")
     if a.points is None:
@@ -261,12 +271,10 @@ def main():
             seed = execute(a, tmp, out, "seed", assets, compiled)
         require(len(seed) == 5338, "存档长度有误")
         assets["IllusionScore.stg"] = seed
-        with ThreadPoolExecutor(max_workers=2) as pool:
-            results = [
-                pool.submit(execute, a, tmp, out, name, assets, b)
-                for name, b in (("retail", original), ("rebuilt", compiled))
-            ]
-            report = compare(*(f.result() for f in results))
+        # Run one Wine prefix at a time. Both processes receive the same initial files.
+        left = execute(a, tmp, out, "retail", assets, original)
+        right = execute(a, tmp, out, "rebuilt", assets, compiled)
+        report = compare(left, right)
     dump(out / "report.json", report)
     print(
         json.dumps(

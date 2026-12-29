@@ -2,6 +2,10 @@
 
 import struct
 
+# Both fixed arrays include the final input terminator at index runFrame.
+FRAME_SLOTS = 144000
+MAX_TAPE_BYTES = 35 + 5 * FRAME_SLOTS + 11 * 112 + 9
+
 
 def number(row, col, size=4, signed=False):
     return int.from_bytes(row[col : col + size], "little", signed=signed)
@@ -25,7 +29,7 @@ def counters(row):
 
 def replay_length(tape):
     n = number(tape, 31)
-    if not (0 < n <= 144000 and len(tape) == 35 + (n + 1) * 5 + 11 * 112 + 9):
+    if not (0 < n < FRAME_SLOTS and len(tape) == 35 + (n + 1) * 5 + 11 * 112 + 9):
         raise ValueError("invalid length for ISD 1.30")
     if (
         tape[35 + n] != 255
@@ -33,6 +37,20 @@ def replay_length(tape):
         or struct.unpack_from("<d", tape, len(tape) - 9)[0] != 1.30
     ):
         raise ValueError("invalid input terminator or version")
+    return n
+
+
+def full_replay(tape):
+    """Check the supported full-run header before passing a local tape to the game."""
+    n = replay_length(tape)
+    if tape[29] or tape[30]:
+        raise ValueError("practice replays are not supported")
+    if tape[28] > 1 or tape[-1] > 1 or any(key > 127 for key in tape[35 : 35 + n]):
+        raise ValueError("invalid replay options or inputs")
+    start = 35 + 5 * (n + 1) + 10 * 112
+    difficulty, stage, ship = tape[start + 2 : start + 5]
+    if difficulty > 3 or ship > 1 or stage != (7 if difficulty == 3 else 1):
+        raise ValueError("invalid replay starting state")
     return n
 
 
