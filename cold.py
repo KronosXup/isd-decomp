@@ -10,7 +10,7 @@ from zipfile import ZipFile
 import ordlookup
 import pefile
 from shared import ROOT, dump, file_hash, fresh, require
-from solution import check_solution, order_file
+from solution import check_solution
 from winbuild import check_kit
 
 WORKER = (
@@ -20,7 +20,6 @@ WORKER = (
     "tools/vs2008.py",
     "tools/winbuild.py",
     "evidence/solution.sha256",
-    "toolchain/game-order.txt",
 )
 
 
@@ -109,8 +108,7 @@ def unpack_project(archive, dest):
     dest = fresh(dest)
     with ZipFile(archive) as z:
         names = ["★Illusion/" + name for name in expected()]
-        require(sorted(z.namelist()) == sorted(names + ["order.txt"]), "VS2008 ZIP 文件清单不符")
-        require(z.read("order.txt") == order_file(), "ZIP 内的排序表有误")
+        require(sorted(z.namelist()) == sorted(names), "VS2008 ZIP 文件清单不符")
         for name in expected():
             target = dest / name
             target.parent.mkdir(parents=True, exist_ok=True)

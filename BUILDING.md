@@ -48,10 +48,10 @@ run=.local/first
 `--out` 接受新目录或空目录。省略时脚本在 `.local/runs/` 下创建目录。`--sevenzip /path/to/7z` 可指定解包程序。
 
 1. [prepare.py](tools/prepare.py) 校验归档并提取 VC9、SDK 头文件和系统库、MT、5 个 DxLib 头文件及 14 个静态库。SDK 更新介质仅用于提供 MT。
-2. [solution.py](tools/solution.py) 按 [45 项输入清单](evidence/solution.sha256)生成 VS2008 工程。工程源文件保留 CP932 编码和 CRLF 换行。
+2. [solution.py](tools/solution.py) 按 [46 项输入清单](evidence/solution.sha256)生成 VS2008 工程。工程源文件保留 CP932 编码和 CRLF 换行。
 3. [cold.py](cold.py) 为两次构建分别创建 Wine 前缀和临时 E 盘。首次使用准备好的工程目录，第二次重新解压工程 ZIP。两次构建不共享 OBJ、PDB 或前缀。编译沙箱仅挂载所需工具、工程和构建脚本，不挂载原包、主目录和已有编译结果。
 4. [winbuild.py](tools/winbuild.py) 执行 `wineboot -i` 和 `wineboot -u`，检查 SamSs 服务。Wine 与 Windows 均使用原厂 `mspdb80.dll` 和 `mspdbsrv.exe`。Wine 构建前后对 CL、LINK 和三个 PDB 组件的副本计算摘要，保存在 `wine-tools.json`。
-5. [vs2008.py](tools/vs2008.py) 调用 VCBuild，保留 MT 嵌入清单前的 LINK 输出。`/debugtype:cv,fixup` 和 `/ltcgout:Release\Illusion.obj` 提供引用及编译器输出记录。`/ORDER:@E:\order.txt` 指定 101 个游戏符号的排列。
+5. [vs2008.py](tools/vs2008.py) 调用 VCBuild，保留 MT 嵌入清单前的 LINK 输出。`/debugtype:cv,fixup` 和 `/ltcgout:Release\Illusion.obj` 提供引用及编译器输出记录。LINK 读取工程列出的 18 个 OBJ。构建脚本和工程均不传入 `/ORDER`。
 6. [rebuild.py](rebuild.py) 保存原始成品，在副本中还原构建标识和资源描述字段，并调用 [verify.py](verify.py) 比对整份文件及各项来源。
 
 ## 3. Windows 构建
@@ -82,8 +82,8 @@ run=.local/windows-only
 
 | 路径 | 用途 |
 |---|---|
-| `VS2008/` | 45 项工程输入。启动脚本另行准备 E 盘顺序表 |
-| `ISD-1.30-VS2008.zip` | 含 `★Illusion/` 和 `order.txt`，仅供本地复编 |
+| `VS2008/` | 46 项工程输入，包括 `Illusion/aim-player.inl` |
+| `ISD-1.30-VS2008.zip` | 仅含 `★Illusion/` 目录下的工程输入，仅供本地复编 |
 | `build/`、`unpacked/` | 两个独立 Wine 结果 |
 | `windows-build/` | 仅接收 Windows 结果后存在 |
 | 各结果中的 `link/` | MT 前的原始链接结果，长度 2,767,360 |
@@ -124,6 +124,7 @@ run=.local/first
 |---|---|
 | 开发包校验失败 | 检查文件名、长度、摘要和 DxLib 发行类型 |
 | 工程清单不一致 | 检查 CP932 编码、CRLF 换行、文件改动和工具版本 |
-| Windows 五字段副本不一致 | 检查 E 盘映射、PDB 路径、`/ORDER` 顺序、VCBuild 和 MT 版本、资源描述字段 |
+| Windows 五字段副本不一致 | 检查 E 盘映射、PDB 路径、编译单元和函数定义顺序、VCBuild 和 MT 版本、资源描述字段 |
 | 文件长度为 2,767,360 字节 | 这是嵌入清单前的 LINK 输出。完整成品位于 `native/` |
+| 工程包中有 `order.txt` | 该包对应较早的链接配置。可用 `git worktree add --detach /path/to/ordered 0966681` 检出配套脚本，当前配置需重新生成工程包 |
 | 旧流程需要四份归档或重建静态库 | 旧版在提交 `56bc141`，可用 `git worktree add --detach /path/to/old 56bc141` 单独检出 |

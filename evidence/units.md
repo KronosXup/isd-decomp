@@ -6,11 +6,11 @@ PE 入口为 `0x0053E12E`。CRT 初始化后调用位于 `0x00401460` 的 `WinMa
 
 ## 源文件索引
 
-下表按 LINK 的输入顺序排列。VCBuild 日志中的编译顺序可能相反。编号从 0 开始，对应[函数表](functions.tsv)。地址基于映像基址 `0x00400000`，长度只统计函数体。编号 98 的 `moveBossTo` 定义在 `Main.cpp`，链接后位于两段 Boss 代码之间。
+下表按 LINK 的输入顺序排列。VCBuild 日志中的编译顺序可能相反。编号从 0 开始，对应[函数表](functions.tsv)。地址基于映像基址 `0x00400000`，长度只统计函数体。每个编译单元的独立函数在链接后占据一段连续的编号。编号 98 的 `moveBossTo` 由 `Boss.cpp` 定义。
 
 | 编译单元 | 函数编号 | 首地址 | 函数体字节 | 职责 |
 |---|---:|---:|---:|---|
-| [Main.cpp](../Illusion/Main.cpp) | 0–3、98 | 00401000 | 1,306 | 全局对象、初始化、帧计时与 moveBossTo |
+| [Main.cpp](../Illusion/Main.cpp) | 0–3 | 00401000 | 1,100 | 全局对象、初始化和帧计时 |
 | [Entry.cpp](../Illusion/Entry.cpp) | 4 | 00401460 | 90 | WinMain、保存及退出 |
 | [Bullet.cpp](../Illusion/Bullet.cpp) | 5–6 | 004014f0 | 15,589 | 弹和激光的运动 |
 | [Enemy.cpp](../Illusion/Enemy.cpp) | 7–11 | 00405340 | 12,662 | 敌机创建、轨迹和击破 |
@@ -26,16 +26,17 @@ PE 入口为 `0x0053E12E`。CRT 初始化后调用位于 `0x00401460` 的 `WinMa
 | [File.cpp](../Illusion/File.cpp) | 66–78 | 004266b0 | 5,269 | 存档、设置、回放及资源加载 |
 | [Math.cpp](../Illusion/Math.cpp) | 79–86 | 00427c00 | 696 | 随机数、数值运算及消弹特效 |
 | [System.cpp](../Illusion/System.cpp) | 87–92 | 00427ef0 | 1,742 | 音量、播放、记录及返回标题 |
-| [Boss.cpp](../Illusion/Boss.cpp) | 93–97、99 | 004285f0 | 11,922 | Boss 阶段、符卡及漫游 |
+| [Boss.cpp](../Illusion/Boss.cpp) | 93–99 | 004285f0 | 12,128 | Boss 阶段、符卡和移动 |
 | [BossShot.cpp](../Illusion/BossShot.cpp) | 100 | 0042b910 | 71,343 | Boss 弹幕 |
 
-## 头文件
+## 头文件与内联定义
 
 | 文件 | 内容 |
 |---|---|
 | [define.h](../Illusion/define.h) | DxLib 与系统声明、菜单按键宏 |
 | [struct.h](../Illusion/struct.h) | 数据结构与尺寸检查 |
 | [function.h](../Illusion/function.h) | 函数声明及内联辅助函数 |
+| [aim-player.inl](../Illusion/aim-player.inl) | `Bullet.cpp` 与 `Enemy.cpp` 共用的 `aimPlayerFrom` 定义 |
 | [GV.h](../Illusion/GV.h) | 全局对象声明，对象定义位于 [Main.cpp](../Illusion/Main.cpp) |
 
 ## 全局对象

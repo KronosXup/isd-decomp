@@ -1,12 +1,5 @@
 #include "GV.h"
 
-static __forceinline Score pointValue(Score p) {
-    p = p / 10 * 10;
-    if (p < 10)
-        return 10;
-    Score (*limit)(Score, Score) = smallerScore;
-    return limit(p, 999999999999999990i64);
-}
 
 static void tintItem(int i, Byte red, Byte green, Byte blue) {
     items[i].red = red;
@@ -59,7 +52,12 @@ void collectItem(int i, Score bonus) {
                 tintItem(i, 255, 255, 255);
             } else
                 tintItem(i, 255, 255, 128);
-            bonus = pointValue(bonus);
+            bonus = bonus / 10 * 10;
+            if (bonus < 10) bonus = 10;
+            else {
+                Score (*limit)(Score, Score) = smallerScore;
+                bonus = limit(bonus, 999999999999999990i64);
+            }
             addScore(bonus);
             break;
         case 4:
@@ -71,13 +69,23 @@ void collectItem(int i, Score bonus) {
         case 5:
             ++runData.lives;
             tintItem(i, 255, 0, 255);
-            bonus = pointValue(bonus);
+            bonus = bonus / 10 * 10;
+            if (bonus < 10) bonus = 10;
+            else {
+                Score (*limit)(Score, Score) = smallerScore;
+                bonus = limit(bonus, 999999999999999990i64);
+            }
             addScore(bonus);
             break;
         case 6:
             ++runData.bombs;
             tintItem(i, 0, 255, 255);
-            bonus = pointValue(bonus);
+            bonus = bonus / 10 * 10;
+            if (bonus < 10) bonus = 10;
+            else {
+                Score (*limit)(Score, Score) = smallerScore;
+                bonus = limit(bonus, 999999999999999990i64);
+            }
             addScore(bonus);
             break;
         case 7:

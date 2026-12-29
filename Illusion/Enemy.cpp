@@ -1,5 +1,7 @@
 #include "GV.h"
 
+inline double aimPlayerFrom(const StageSnapshot& player, const double& x, const double& y);
+
 void enemyDefeated(int enemy) {
     if (enemies[enemy].hp > 0)
         return;
@@ -587,7 +589,7 @@ void moveEnemy(int enemy) {
         }
         case 49: {
             setCourse(enemy, 0, 0.5, 2.5);
-            const double heading1 = atan2(runData.y - enemies[enemy].y, runData.x - enemies[enemy].x);
+            const double heading1 = aimPlayerFrom(runData, enemies[enemy].x, enemies[enemy].y);
             setCourse(enemy, 90, heading1 / pi, 3.5);
             break;
         }
@@ -703,3 +705,5 @@ void spawnEnemy(int time, int route, int pattern, int x, int y, int hp, int kind
         }
     }
 }
+
+#include "aim-player.inl"

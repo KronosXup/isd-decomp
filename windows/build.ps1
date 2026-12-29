@@ -48,9 +48,8 @@ try {
     $mapped = $true
     [void][IO.Directory]::CreateDirectory($parent)
     [IO.Compression.ZipFile]::ExtractToDirectory("$root\solution.zip", $parent)
-    Copy-Item "$parent\order.txt" 'E:\order.txt'
     $files = Get-ChildItem $project -File -Recurse | Sort-Object FullName
-    if ($files.Count -ne 45 -or ($files | Where-Object { $_.Extension -in @('.exe','.dll','.pdb','.obj','.map','.res','.idb') }).Count) {
+    if ($files.Count -ne 46 -or ($files | Where-Object { $_.Extension -in @('.exe','.dll','.pdb','.obj','.map','.res','.idb') }).Count) {
         throw 'Invalid contents of the input project'
     }
     Save-ProjectList 'source'
@@ -71,7 +70,6 @@ try {
     if ($code -ne 0 -or !(Test-Path "$dest\link\Illusion.exe")) { throw "VCBuild / LINK capture failed $code" }
     Copy-Item "$project\Release" "$dest\native" -Recurse
     Copy-Item "$project\Illusion\Release" "$dest\intermediate" -Recurse
-    Copy-Item 'E:\order.txt' $dest
     Save-ProjectList 'export'
     if ([Capture]::Digest("$dest\source.sha256") -ne [Capture]::Digest("$dest\export.sha256")) {
         throw 'Project files changed'

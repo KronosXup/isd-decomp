@@ -21,9 +21,11 @@ sys.dont_write_bytecode = True
 import prepare
 from comparison import differences, load_json
 from original import ENTRY, extract_icon, icon_from_zip, reference
+from provenance import build_log
 from shared import TARGET_SHA256, TARGET_SIZE, digest, file_hash, tsv
-from solution import ICON_SHA256, check_icon, check_solution, expected, verify_order
+from solution import ICON_SHA256, check_icon, check_solution, expected
 
+from cold import WORKER, unpack_project
 from package import pack, selected
 from verify import check_release, verify_build
 
@@ -52,6 +54,7 @@ class SourceTests(unittest.TestCase):
             ".txt",
             ".c",
             ".cpp",
+            ".inl",
             ".h",
             ".sln",
             ".vcproj",
@@ -244,22 +247,74 @@ class SourceTests(unittest.TestCase):
 
     def test_release_project(self):
         files = expected()
-        self.assertEqual(len(files), 45)
+        self.assertEqual(len(files), 46)
         self.assertEqual(sum(n.endswith(".lib") for n in files), 14)
         for name, value in files.items():
             if not name.startswith("DxLib/") and not name.endswith(".ico"):
                 self.assertEqual(file_hash(ROOT / name), value, name)
-        self.assertEqual(len(verify_order().splitlines()), 101)
+        self.assertIn("Illusion/aim-player.inl", files)
         project = (ROOT / "Illusion/Illusion.vcproj").read_bytes()
-        self.assertEqual(project.count(b"/ORDER:@E:\\order.txt"), 1)
+        self.assertNotIn(b"/ORDER", project.upper())
+        self.assertNotIn(b"FunctionOrder", project)
+        self.assertIn(b"aim-player.inl", project)
         for option in (b"DX_NON_MODEL", b"DX_NON_BULLET_PHYSICS", b"VCCustomBuildTool"):
             self.assertNotIn(option, project)
         for path in (ROOT / "Illusion").iterdir():
-            if path.suffix in {".cpp", ".h"}:
+            if path.suffix in {".cpp", ".h", ".inl"}:
                 s = path.read_text("cp932")
+                self.assertNotIn("__forceinline", s)
                 self.assertNotIn("LayoutPartitionProbe_", s)
                 self.assertNotIn("stopSoundIfPlaying(", s)
                 self.assertFalse(re.search(r"__asm\b|__declspec\s*\(\s*naked|_emit\b", s))
+
+    def test_no_order_inputs(self):
+        self.assertFalse(any("order.txt" in name for name in WORKER))
+        self.assertNotIn("toolchain/game-order.txt", {n for _, n in selected()})
+        for file in ("windows/build.ps1", "tools/vs2008.py"):
+            source = (ROOT / file).read_text(encoding="utf-8").lower()
+            self.assertNotIn("order.txt", source)
+            self.assertNotIn("/order:", source)
+        units = [row["unit"] for row in tsv("functions.tsv")]
+        self.assertEqual(units[98], "Boss.cpp")
+        self.assertEqual(
+            len([i for i, unit in enumerate(units) if not i or unit != units[i - 1]]),
+            18,
+        )
+        self.assertEqual(len(set(units)), 18)
+
+    def test_layout_evidence(self):
+        runs = {r["id"]: r for r in tsv("runs.tsv")}
+        rows = {r["run"]: r for r in tsv("layout.tsv")}
+        for k, r in rows.items():
+            self.assertEqual(r["native_sha256"], runs[k]["native_sha256"])
+        self.assertEqual(rows["clean-win"]["order_entries"], "101")
+        self.assertEqual(rows["inline98"]["order_entries"], "98")
+        self.assertEqual(rows["order-off"]["game_addresses"], "2")
+        self.assertEqual(runs["auto-input"]["identity9_diff"], "2")
+        self.assertEqual(rows["auto-input"]["reloc_virtual_size"], "120200")
+        for k in ("no-order", "no-order-zip", "no-order-win"):
+            values = (
+                "order_entries",
+                "forced_functions",
+                "ltcg_text",
+                "ltcg_rdata",
+                "obj_dir32",
+                "game_addresses",
+                "reloc_virtual_size",
+            )
+            self.assertEqual(
+                tuple(int(rows[k][c]) for c in values),
+                (0, 0, 123, 982, 14396, 101, 120196),
+            )
+            self.assertEqual(runs[k]["text_diff"], "0")
+            self.assertEqual(runs[k]["identity9_diff"], "0")
+        self.assertEqual(runs["no-order-win"]["identity5_diff"], "0")
+        wine = load_json(ROOT / "evidence/wine-pdb.json")
+        self.assertEqual(wine["stages"]["native"]["sha256"], runs["no-order"]["native_sha256"])
+        self.assertEqual(
+            wine["environment"]["worker"],
+            {name: file_hash(ROOT / name) for name in WORKER},
+        )
 
     def test_boundaries(self):
         funcs = list(tsv("functions.tsv"))
@@ -283,7 +338,7 @@ class SourceTests(unittest.TestCase):
         self.assertEqual(sum(bool(r["identity9_diff"]) for r in rows), 580)
         self.assertEqual(sum(r["identity9_diff"] == "0" for r in rows), 4)
         samples = {r["id"]: r for r in tsv("runs.tsv")}
-        self.assertEqual(len(samples), 23)
+        self.assertEqual(len(samples), 34)
         self.assertEqual(int(samples["near-game"]["game_diff"]), 9)
         self.assertGreater(int(samples["near-game"]["native_diff"]), 600000)
         fields = list(tsv("fields.tsv"))
@@ -302,7 +357,7 @@ class SourceTests(unittest.TestCase):
                     sum(x != y for x, y in zip(old, new, strict=True)), int(t["changed_bytes"])
                 )
         saved = load_json(ROOT / "evidence/accepted.json")
-        self.assertEqual(saved["stages"]["native"]["sha256"], samples["clean-win"]["native_sha256"])
+        self.assertEqual(saved["stages"]["native"]["sha256"], samples["no-order-win"]["native_sha256"])
         self.assertTrue(saved["stages"]["identity5"]["equal"])
         self.assertEqual(saved["stages"]["release"]["sha256"], TARGET_SHA256)
         self.assertEqual(saved["source"]["archive_code_verified"], 3906)
@@ -376,6 +431,30 @@ class SourceTests(unittest.TestCase):
         self.assertEqual(differences(b"abc", b"abcd")["different_positions"], 1)
         self.assertEqual(differences(b"abc", b"ab")["first_difference"], 2)
         self.assertEqual(differences(b"abc", b"ab")["ignored_ranges"], [])
+
+    def test_old_order_files_and_flags_rejected(self):
+        if RUN is None:
+            self.skipTest("requires the project ZIP and the actual VCBuild log")
+        project = RUN / "ISD-1.30-VS2008.zip"
+        with ZipFile(project) as z:
+            self.assertEqual(sorted(z.namelist()), sorted("★Illusion/" + n for n in expected()))
+        modified = self.work / "extra-file.zip"
+        shutil.copyfile(project, modified)
+        with ZipFile(modified, "a") as z:
+            z.writestr("order.txt", b"")
+        with self.assertRaisesRegex(ValueError, "ZIP"):
+            unpack_project(modified, self.work / "reject")
+        run = next(RUN / name for name in ("build", "windows-build") if (RUN / name).is_dir())
+        shutil.copyfile(run / "VCBuild.log", self.work / "VCBuild.log")
+        log = Path("intermediate/BuildLog.htm")
+        (self.work / log.parent).mkdir()
+        text = (run / log).read_text("utf-16")
+        self.assertIn("/LTCG ", text)
+        for flag in ("/ORDER:@order.txt", "-order:@empty.txt"):
+            with self.subTest(flag=flag):
+                (self.work / log).write_text(text.replace("/LTCG ", f"/LTCG {flag} "), "utf-16")
+                with self.assertRaisesRegex(ValueError, "LINK 使用"):
+                    build_log(self.work)
 
     def test_real_run(self):
         if RUN is None:

@@ -3,7 +3,7 @@
 from zipfile import ZIP_DEFLATED, ZipFile
 
 from shared import ROOT, dump, file_hash, fresh, inventory, require
-from solution import check_solution, expected, order_file
+from solution import check_solution, expected
 from winbuild import check_kit
 
 
@@ -47,7 +47,6 @@ def import_build(run, archive, dest):
         "intermediate/BuildLog.htm",
         "intermediate/Illusion.obj",
         "VCBuild.log",
-        "order.txt",
         "windows.txt",
     ]
     artifacts += ["intermediate/" + p.stem + ".obj" for p in sorted((ROOT / "Illusion").glob("*.cpp"))]
@@ -58,7 +57,6 @@ def import_build(run, archive, dest):
         before = manifest(z.read(names["source.sha256"]))
         after = manifest(z.read(names["export.sha256"]))
         require(before == expected() == after, "Windows 构建输入有变化")
-        require(z.read(names["order.txt"]) == order_file(), "Windows 排序表有变化")
         fresh(dest)
         for name in artifacts:
             target = dest / name

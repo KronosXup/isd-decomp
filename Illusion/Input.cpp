@@ -1,26 +1,12 @@
 #include "GV.h"
 
-
-
-
-
-void Shortcuts() {
-    if (keyEdge[14] == 1 || padEdge[8] == 1) {
-        stopSounds();
-        startRun();
-    } else if (keyEdge[125] == 1 || keyEdge[87] == 1) {
-        returnTitle();
-    }
-    if (playbackState.watching) {
-        if (CheckHitKey(KEY_INPUT_LCONTROL) || padHeld[6])
-            stepsPerFrame = 4;
-        else if (CheckHitKey(KEY_INPUT_RCONTROL))
-            stepsPerFrame = 20;
-        else
-            stepsPerFrame = 1;
-    } else if (stepsPerFrame != 1)
-        stepsPerFrame = 1;
+static inline bool directionPressed(int mask) {
+    return (GetJoypadInputState(1) & mask) == mask;
 }
+
+
+
+
 
 void KeyboardEdges() {
     GetHitKeyStateAll(keyEdge);
@@ -36,7 +22,7 @@ void KeyboardEdges() {
 void GamepadEdges() {
     int mask = 1;
     for (int i = 0; i < 4; ++i) {
-        if ((GetJoypadInputState(1) & mask) == mask)
+        if (directionPressed(mask))
             ++padHeld[i];
         else
             padHeld[i] = 0;
@@ -54,4 +40,22 @@ void GamepadEdges() {
         else
             padEdge[i + 4] = 0;
     }
+}
+
+void Shortcuts() {
+    if (keyEdge[14] == 1 || padEdge[8] == 1) {
+        stopSounds();
+        startRun();
+    } else if (keyEdge[125] == 1 || keyEdge[87] == 1) {
+        returnTitle();
+    }
+    if (playbackState.watching) {
+        if (CheckHitKey(KEY_INPUT_LCONTROL) || padHeld[6])
+            stepsPerFrame = 4;
+        else if (CheckHitKey(KEY_INPUT_RCONTROL))
+            stepsPerFrame = 20;
+        else
+            stepsPerFrame = 1;
+    } else if (stepsPerFrame != 1)
+        stepsPerFrame = 1;
 }

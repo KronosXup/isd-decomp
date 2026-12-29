@@ -1,11 +1,10 @@
 #include "GV.h"
 
-static double aimBullet(int i);
+inline double aimPlayerFrom(const StageSnapshot& player, const double& x, const double& y);
 
 
 
 
-static __forceinline double aimBullet(int i);
 
 void moveBullet(int i) {
     switch (bullets[i].motion) {
@@ -32,7 +31,7 @@ void moveBullet(int i) {
         }
             if (bullets[i].age == 45) {
                 bullets[i].speed *= 2.;
-                bullets[i].angle = aimBullet(i);
+                bullets[i].angle = aimPlayerFrom(runData, bullets[i].x, bullets[i].y);
             }
             break;
         case 4: {
@@ -50,7 +49,7 @@ void moveBullet(int i) {
         }
             bullets[i].speed -= .1;
             if (bullets[i].speed < .2) {
-                bullets[i].angle = aimBullet(i);
+                bullets[i].angle = aimPlayerFrom(runData, bullets[i].x, bullets[i].y);
                 if (runData.difficulty == 0) {
                     shootFan(bullets[i].age, 0, 1, 1, 3, 5, 0, frameCounter % 7, bullets[i].x, bullets[i].y,
                              bullets[i].angle, .0085 * PI, 2.7, 5.3);
@@ -70,7 +69,7 @@ void moveBullet(int i) {
         }
             bullets[i].speed -= .1;
             if (bullets[i].speed < .5) {
-                bullets[i].angle = aimBullet(i);
+                bullets[i].angle = aimPlayerFrom(runData, bullets[i].x, bullets[i].y);
                 if (runData.difficulty == 0) {
                     shootFan(bullets[i].age, 0, 1, 1, 11, 5, 0, frameCounter % 7, bullets[i].x, bullets[i].y,
                              bullets[i].angle, 2 * PI, 3.2, 6.7);
@@ -91,13 +90,13 @@ void moveBullet(int i) {
             if (bullets[i].x < 32. || bullets[i].x > 416. || bullets[i].y < 16.) {
                 if (runData.difficulty == 0) {
                     shootFan(bullets[i].age, 0, 1, 1, 1, 1, bullets[i].kind, bullets[i].color, bullets[i].x,
-                             bullets[i].y, aimBullet(i), 0., bullets[i].speed, 0.);
+                             bullets[i].y, aimPlayerFrom(runData, bullets[i].x, bullets[i].y), 0., bullets[i].speed, 0.);
                 } else if (runData.difficulty == 1) {
                     shootFan(bullets[i].age, 0, 1, 1, 3, 1, bullets[i].kind, bullets[i].color, bullets[i].x,
-                             bullets[i].y, aimBullet(i), .0035 * PI, bullets[i].speed, 0.);
+                             bullets[i].y, aimPlayerFrom(runData, bullets[i].x, bullets[i].y), .0035 * PI, bullets[i].speed, 0.);
                 } else {
                     shootFan(bullets[i].age, 0, 1, 1, 3, 1, bullets[i].kind, bullets[i].color, bullets[i].x,
-                             bullets[i].y, aimBullet(i), .0165 * PI, bullets[i].speed, 0.);
+                             bullets[i].y, aimPlayerFrom(runData, bullets[i].x, bullets[i].y), .0165 * PI, bullets[i].speed, 0.);
                 }
                 fadeBullet(i);
             }
@@ -169,13 +168,13 @@ void moveBullet(int i) {
             if (bullets[i].angle == PI / 2) {
                 if (runData.difficulty == 0) {
                     shootFan(bullets[i].age, 0, 16, 1, 1, 1, 1, bullets[i].color, bullets[i].x, bullets[i].y,
-                             aimBullet(i), 0., 3.7, 0.);
+                             aimPlayerFrom(runData, bullets[i].x, bullets[i].y), 0., 3.7, 0.);
                 } else if (runData.difficulty == 1) {
                     shootFan(bullets[i].age, 0, 12, 1, 1, 1, 1, bullets[i].color, bullets[i].x, bullets[i].y,
-                             aimBullet(i), 0., 4.0, 0.);
+                             aimPlayerFrom(runData, bullets[i].x, bullets[i].y), 0., 4.0, 0.);
                 } else {
                     shootFan(bullets[i].age, 0, 8, 1, 1, 1, 1, bullets[i].color, bullets[i].x, bullets[i].y,
-                             aimBullet(i), 0., 4.3, 0.);
+                             aimPlayerFrom(runData, bullets[i].x, bullets[i].y), 0., 4.3, 0.);
                 }
             }
             break;
@@ -255,17 +254,17 @@ void moveBullet(int i) {
                     shootFan(bullets[i].age, 1, 1, 1, 11, 1, 0, bullets[i].color, bullets[i].x, bullets[i].y,
                              bullets[i].angle, 2 * PI, bullets[i].speed * .5, 0.);
                     shootFan(bullets[i].age, 1, 1, 1, 1, 1, 0, bullets[i].color, bullets[i].x, bullets[i].y,
-                             aimBullet(i), 2 * PI, bullets[i].speed * .5, 0.);
+                             aimPlayerFrom(runData, bullets[i].x, bullets[i].y), 2 * PI, bullets[i].speed * .5, 0.);
                 } else if (runData.difficulty == 1) {
                     shootFan(bullets[i].age, 1, 1, 1, 13, 2, 0, bullets[i].color, bullets[i].x, bullets[i].y,
                              bullets[i].angle, 2 * PI, bullets[i].speed * .5, bullets[i].speed * .5);
                     shootFan(bullets[i].age, 1, 1, 1, 1, 2, 0, bullets[i].color, bullets[i].x, bullets[i].y,
-                             aimBullet(i), 2 * PI, bullets[i].speed * .5, bullets[i].speed * .5);
+                             aimPlayerFrom(runData, bullets[i].x, bullets[i].y), 2 * PI, bullets[i].speed * .5, bullets[i].speed * .5);
                 } else {
                     shootFan(bullets[i].age, 1, 1, 1, 9, 2, 0, bullets[i].color, bullets[i].x, bullets[i].y,
                              bullets[i].angle, 2 * PI, bullets[i].speed * .5, bullets[i].speed * .5);
                     shootFan(bullets[i].age, 1, 1, 1, 1, 2, 0, bullets[i].color, bullets[i].x, bullets[i].y,
-                             aimBullet(i), 2 * PI, bullets[i].speed * .5, bullets[i].speed * .5);
+                             aimPlayerFrom(runData, bullets[i].x, bullets[i].y), 2 * PI, bullets[i].speed * .5, bullets[i].speed * .5);
                 }
                 fadeBullet(i);
             }
@@ -288,7 +287,7 @@ void moveBullet(int i) {
         }
             if (bullets[i].age % 2 == 0 && bullets[i].age > 0)
                 shootFan(bullets[i].age, 1, 1, 18, 1, 1, 0, frameCounter % 7, bullets[i].x, bullets[i].y,
-                         aimBullet(i), 0., 0., 0.);
+                         aimPlayerFrom(runData, bullets[i].x, bullets[i].y), 0., 0., 0.);
             break;
         case 27: {
             bullets[i].x += cos(bullets[i].angle) * bullets[i].speed;
@@ -369,7 +368,7 @@ void moveBullet(int i) {
                     lasers[j].y + lasers[j].length / 3. > bullets[i].y) {
                     switch (lasers[j].color) {
                         case 0: {
-                            double base = aimBullet(i) - .025 * PI;
+                            double base = aimPlayerFrom(runData, bullets[i].x, bullets[i].y) - .025 * PI;
                             bullets[i].angle = base + randomFloat(.05) * PI;
                             break;
                         }
@@ -383,7 +382,7 @@ void moveBullet(int i) {
                             bullets[i].angle = .5 * PI;
                             break;
                         case 4:
-                            bullets[i].angle = aimBullet(i);
+                            bullets[i].angle = aimPlayerFrom(runData, bullets[i].x, bullets[i].y);
                             break;
                         case 5:
                             bullets[i].angle = .6 * PI;
@@ -627,7 +626,7 @@ void moveBullet(int i) {
         }
             if ((bullets[i].x < 32. || bullets[i].x > 416. || bullets[i].y < 16.) && lasers[i].y < 432.) {
                 shootFan(bullets[i].age, 1, 1, 1, 1, 1, 0, bullets[i].color, bullets[i].x, bullets[i].y,
-                         aimBullet(i), 0., bullets[i].speed, 0.);
+                         aimPlayerFrom(runData, bullets[i].x, bullets[i].y), 0., bullets[i].speed, 0.);
                 fadeBullet(i);
             }
             break;
@@ -667,15 +666,15 @@ void moveBullet(int i) {
                 switch (bullets[i].color) {
                     case 0:
                         shootFan(bullets[i].age, 1, 1, 1, 1, 3, 2, 0, bullets[i].x, bullets[i].y,
-                                 aimBullet(i), 0., bullets[i].speed * .7, bullets[i].speed * .9);
+                                 aimPlayerFrom(runData, bullets[i].x, bullets[i].y), 0., bullets[i].speed * .7, bullets[i].speed * .9);
                         break;
                     case 2:
                         sweepLaser(bullets[i].age, 1, 1, 1, 0, 1, 3, 1, 2, bullets[i].x, bullets[i].y,
-                                   aimBullet(i), .4 * PI, bullets[i].speed * .8, 67.0, 8.0);
+                                   aimPlayerFrom(runData, bullets[i].x, bullets[i].y), .4 * PI, bullets[i].speed * .8, 67.0, 8.0);
                         break;
                     case 4:
                         shootFan(bullets[i].age, 1, 1, 1, 9, 1, 0, 4, bullets[i].x, bullets[i].y,
-                                 aimBullet(i), 2 * PI, bullets[i].speed * .6, 0.);
+                                 aimPlayerFrom(runData, bullets[i].x, bullets[i].y), 2 * PI, bullets[i].speed * .6, 0.);
                         break;
                 }
                 fadeBullet(i);
@@ -691,7 +690,7 @@ void moveBullet(int i) {
                 bullets[i].speed = 0.;
             if (bullets[i].age == 60) {
                 bullets[i].motion = 1;
-                double base = aimBullet(i) - .06 * PI;
+                double base = aimPlayerFrom(runData, bullets[i].x, bullets[i].y) - .06 * PI;
                 bullets[i].angle = base + randomFloat(.12) * PI;
                 bullets[i].speed = 3.2 + randomFloat(3.2);
             }
@@ -736,9 +735,7 @@ void moveBullet(int i) {
         bullets[i] = emptyBullet;
 }
 
-static __forceinline double aimBullet(int i) {
-    return atan2(runData.y - bullets[i].y, runData.x - bullets[i].x);
-}
+#include "aim-player.inl"
 
 void moveLaser(int i) {
     const int age = lasers[i].age;

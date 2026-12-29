@@ -30,9 +30,8 @@ def build_log(root):
     for option in ("/LTCG ", "/OPT:REF ", "/OPT:ICF ", "/RELEASE ", "/DYNAMICBASE ", "/MANIFEST "):
         require(option in link, f"missing linker option {option}")
     require(
-        re.findall(r"/ORDER:\S+", link, re.IGNORECASE) == [r"/ORDER:@E:\order.txt"]
-        and not re.search(r"/(alternatename|include|pdbaltpath):", link, re.IGNORECASE),
-        "要求原厂 /ORDER 和已核验的排序表",
+        not re.search(r"[-/](?:order|alternatename|include|pdbaltpath):", link, re.IGNORECASE),
+        "LINK 使用了额外的排序、符号或路径选项",
     )
     require(report.lower().count('command line "link.exe') == 1, "链接次数异常")
     require(report.lower().count('command line "mt.exe') == 1, "清单嵌入次数异常")
@@ -152,7 +151,9 @@ def trace(build, pe, kit=None):
     symbols = {n: a for a, n, _ in read_map(target / "Illusion.map")}
     cg = Object((build / "intermediate/Illusion.obj").read_bytes())
     counts = Counter(h[0] for h in cg.headers.values())
-    require(counts[".text"] == 122 and counts[".rdata"] == 982, "LTCG 贡献计数不同")
+    require(counts[".text"] == 123 and counts[".rdata"] == 982, "LTCG 贡献计数不同")
+    dir32 = sum(kind == 6 for i in cg.headers for _, kind in cg.sites(i))
+    require(dir32 == 14396, "LTCG OBJ 的 DIR32 计数不同")
     require(not any("LayoutPartitionProbe_" in s.name for s in cg.symbols.values()), "发现旧版探针")
     names = {s.name: s.section for s in cg.symbols.values() if s.section > 0 and s.storage == 2}
     check_pdb(pe, db)

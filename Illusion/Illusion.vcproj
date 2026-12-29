@@ -17,7 +17,7 @@
 				AdditionalDependencies="kernel32.lib user32.lib gdi32.lib shell32.lib DxDrawFunc.lib DxLib.lib DxUseCLib.lib libjpeg.lib libpng.lib libtheora_static.lib libtiff.lib ogg_static.lib vorbis_static.lib"
 				LinkTimeCodeGeneration="1" LinkIncremental="1" GenerateDebugInformation="true" GenerateMapFile="true" MapFileName="$(OutDir)\Illusion.map"
 				SubSystem="2" OptimizeReferences="2" EnableCOMDATFolding="2" TargetMachine="1"
-				SetChecksum="true" GenerateManifest="true" AdditionalOptions="/ORDER:@E:\order.txt"/>
+				SetChecksum="true" GenerateManifest="true"/>
 			<Tool Name="VCManifestTool"/>
 		</Configuration>
 	</Configurations>
@@ -48,6 +48,7 @@
 			<File RelativePath=".\define.h"/>
 			<File RelativePath=".\struct.h"/>
 			<File RelativePath=".\function.h"/>
+			<File RelativePath=".\aim-player.inl"/>
 		</Filter>
 		<Filter Name="Resource Files" Filter="rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms">
 			<File RelativePath=".\Illusion.rc"/>

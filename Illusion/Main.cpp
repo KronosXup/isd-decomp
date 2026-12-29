@@ -225,17 +225,13 @@ int stepFrame() {
 
 
 
-void moveBossTo(int start, int duration, double x, double y) {
-    if (boss.frame == start) {
-        double direction = directionAngle(x - boss.x, y - boss.y);
-        double speed = pow(pow(x - boss.x, 2.) + pow(y - boss.y, 2.), 0.5) / duration;
-        boss.dx = cos(direction) * speed;
-        boss.dy = sin(direction) * speed;
-    }
-    if (boss.frame < start + duration && boss.frame >= start) {
-        boss.x += boss.dx;
-        boss.y += boss.dy;
-    }
+
+static inline int waitUntilFrame(int base, int slot, int now) {
+    return int(base + slot * (1000. / 60.)) - now;
+}
+
+static inline void normalizeFrameAverage(double& mean) {
+    mean /= 60;
 }
 
 void Clock() {
@@ -244,7 +240,7 @@ void Clock() {
         if (lastTickMs.value != 0)
             wait = timerBase + 1000 - GetNowCount();
     } else {
-        wait = int(timerBase + timerSlot * (1000. / 60.)) - GetNowCount();
+        wait = waitUntilFrame(timerBase, timerSlot, GetNowCount());
     }
     if (wait > 0)
         Sleep(wait);
@@ -257,11 +253,12 @@ void Clock() {
         meanFrameMs = 0.;
         for (int i = 0; i < 60; ++i)
             meanFrameMs += frameTimes[i];
-        meanFrameMs /= 60;
+        normalizeFrameAverage(meanFrameMs);
     }
     ++timerSlot;
     timerSlot %= 60;
 }
+
 
 void DisplayFps() {
     if (meanFrameMs != 0) {

@@ -2,6 +2,8 @@
 
 ## 环境与样本
 
+本页记录提交 `0966681` 所附的回放批次，使用带 `/ORDER` 的构建。现行无排序表工程的文件记录见[构建验证](../evidence/build.md)。
+
 对照程序为发行版 `Illusion.exe` 和未经字段还原的 `native/Illusion.exe`。两边均在 Linux 上通过 Wine 和 Xvfb 运行，使用独立临时目录、相同输入和相同的初始存档。Windows 和 Wine 在下表中指复编程序的构建环境。原生 Windows 样本来自[第二次 Windows 11 虚拟机构建](../evidence/replay-build.json)，与发行程序有 29 个字节不同。
 
 | 批次 | 复编环境 | 录像 | 初始存档 | 对照组数 | 逻辑帧 |

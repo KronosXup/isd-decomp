@@ -8,6 +8,28 @@
 
 
 
+void stopMusic() {
+    for (int i = 0; i < 11; ++i)
+        if (CheckSoundMem(musicBank[i]) == 1)
+            StopSoundMem(musicBank[i]);
+}
+
+void stopSounds() {
+    for (int i = 0; i < 19; ++i)
+        if (CheckSoundMem(sounds[i]) == 1)
+            StopSoundMem(sounds[i]);
+}
+
+void applyVolume() {
+    if (optionRow == 0) {
+        for (int i = 0; i < 11; ++i)
+            ChangeVolumeSoundMem(volumes[0] * 2, musicBank[i]);
+    } else if (optionRow == 1) {
+        for (int i = 0; i < 19; ++i)
+            ChangeVolumeSoundMem(volumes[1] * 2, sounds[i]);
+    }
+}
+
 void playStageMusic() {
     stopMusic();
     if (display.transition == 12)
@@ -132,29 +154,7 @@ void returnTitle() {
     PlaySoundMem(musicBank[0], DX_PLAYTYPE_LOOP);
 }
 
-void stopSounds() {
-    for (int i = 0; i < 19; ++i)
-        if (CheckSoundMem(sounds[i]) == 1)
-            StopSoundMem(sounds[i]);
-}
-
-void stopMusic() {
-    for (int i = 0; i < 11; ++i)
-        if (CheckSoundMem(musicBank[i]) == 1)
-            StopSoundMem(musicBank[i]);
-}
-
-void applyVolume() {
-    if (optionRow == 0) {
-        for (int i = 0; i < 11; ++i)
-            ChangeVolumeSoundMem(volumes[0] * 2, musicBank[i]);
-    } else if (optionRow == 1) {
-        for (int i = 0; i < 19; ++i)
-            ChangeVolumeSoundMem(volumes[1] * 2, sounds[i]);
-    }
-}
-
-void centerPlayer() {
-    runData.x = 224.;
-    runData.y = 416.;
+void centerPlayer(StageSnapshot& player) {
+    player.x = 224.;
+    player.y = 416.;
 }

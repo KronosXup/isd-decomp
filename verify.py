@@ -16,7 +16,7 @@ from identity import restore
 from original import reference
 from provenance import trace
 from shared import TARGET_SHA256, TARGET_SIZE, digest, dump, require, tsv
-from solution import expected, verify_order
+from solution import expected
 from winbuild import check_kit
 
 BASE = 0x400000
@@ -219,7 +219,6 @@ def verify_build(original, build, kit=None):
     require(before == load_json(build / "source-after.json") == expected(), "构建前后的工程清单有误")
     if kit:
         check_kit(kit)
-    require((build / "order.txt").read_bytes() == verify_order(), "实际排序表不同")
     five = restore(raw)
     require((build / "identity5/Illusion.exe").read_bytes() == five, "五字段副本与计算结果不一致")
     results["identity5"] = differences(original, five)

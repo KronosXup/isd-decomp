@@ -6,7 +6,7 @@
 
 ## 构建
 
-工具链为 Visual C++ 2008 SP1。工程直接链接 DxLib 3.13d 无模型版的 14 个 x86 静态库，通过 [`/ORDER`](toolchain/game-order.txt) 指定 101 个游戏函数的顺序。C++ 源文件使用 CP932 编码和 CRLF 换行。
+工具链为 Visual C++ 2008 SP1。工程包含 18 个 C++ 编译单元，直接链接 DxLib 3.13d 无模型版的 14 个 x86 静态库。链接时不使用 `/ORDER` 或外部排序表，游戏源码不含 `__forceinline`。工程源文件使用 CP932 编码和 CRLF 换行。
 
 在 x86-64 Linux 上按[构建指南](BUILDING.md)安装 Wine 等依赖。准备原包 `ISD_v130.zip`，将两份微软安装介质和 DxLib 开发包放入 `.local/archives/`。输出目录须为空或尚未创建。
 
@@ -36,9 +36,12 @@ original=/path/to/ISD_v130.zip
 
 `verify.py --candidate` 逐字节比较整个文件，任何差异都返回非零状态。参照文件大小为 2,767,872 字节，SHA-256 为 `bf2f972be20f07c84e17aaa3be82bed1e637eb201349e6adf88ea9ce91ca57d6`。
 
+## 回放测试
+
+[测试脚本](replays/README.md)分别运行发行程序和未还原标识的 `native/Illusion.exe`，比较输入、逻辑状态及活动物体的位置摘要。[已归档的回放报告](docs/behavior.md)使用上一版带排序表的构建，未进行逐帧画面比对。
+
 ## 工程索引
 
 - [编译单元](evidence/units.md) · [函数表](evidence/functions.tsv) · [全局变量](evidence/globals.tsv) · [DxLib 入口](evidence/dx.tsv)
-- [回放测试](replays/README.md) · [测试结果与覆盖范围](docs/behavior.md)
 - [工程重建记录](docs/history.md) · [链接顺序与相同代码折叠](docs/order.md) · [静态库对照](evidence/phase13.md)
-- [构建记录与字段偏移](evidence/build.md) · [第三方依赖与授权说明](THIRD_PARTY.md)
+- [构建记录与字段偏移](evidence/build.md) · [布局对照表](evidence/layout.tsv) · [第三方依赖与授权说明](THIRD_PARTY.md)

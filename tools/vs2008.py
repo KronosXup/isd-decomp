@@ -10,7 +10,7 @@ from contextlib import contextmanager
 
 import pefile
 from shared import dump, file_hash, fresh, require
-from solution import check_solution, order_file
+from solution import check_solution
 from winbuild import VC9
 
 SOLUTION_DIR = "なおき/ゲーム部屋/★Illusion"
@@ -80,8 +80,6 @@ def project(win, output, source):
     drive.mkdir()
     (win.prefix / "dosdevices/e:").symlink_to("../drive_e")
     folder = SOLUTION_DIR
-    (drive / "order.txt").write_bytes(order_file())
-    (output / "order.txt").write_bytes(order_file())
     root = drive / folder
     before = check_solution(source)
     dump(output / "source-before.json", before)
@@ -122,7 +120,7 @@ def project(win, output, source):
             shutil.copytree(tmp, output / "intermediate")
     after = {name: file_hash(root / name) for name in before}
     dump(output / "source-after.json", after)
-    require(before == after and (drive / "order.txt").read_bytes() == order_file(), "构建输入发生变化")
+    require(before == after, "构建输入发生变化")
     (output / "VCBuild.log").write_text(log + "\n", encoding="utf-8")
     require("0 error(s), 0 warning(s)" in log, "VCBuild 报告了警告或错误")
     require("1 Projects succeeded, 0 Projects failed" in log, "解决方案构建失败")

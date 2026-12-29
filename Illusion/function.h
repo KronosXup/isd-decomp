@@ -130,7 +130,7 @@ void applyVolume();
 void playStageMusic();
 void saveRecord();
 void returnTitle();
-void centerPlayer();
+void centerPlayer(StageSnapshot& player);
 
 // Boss.cpp
 void setBossPhase(short phases, double x, double y, int kind);
@@ -148,14 +148,4 @@ double point(double x, double r, double a, bool h);
 
 static double directionAngle(double dx, double dy) {
     return atan2(dy, dx);
-}
-
-static __forceinline double travel(int horizontal, int duration, double x, double y, double tx, double ty) {
-    const double vy = ty;
-    const double dx = tx - x, dy = vy - y;
-    const double speed = pow(pow(dy, 2.) + pow(dx, 2.), .5) / duration;
-    const double direction = directionAngle(tx - x, vy - y);
-    if (horizontal == 1)
-        return cos(direction) * speed;
-    return sin(direction) * speed;
 }

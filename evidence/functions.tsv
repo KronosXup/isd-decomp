@@ -97,6 +97,6 @@ id	start	last	bytes	ins	name	coff	unit
 95	004289b0	0042ae72	9411	2090	advanceBoss	?advanceBoss@@YAXXZ	Boss.cpp
 96	0042b060	0042b2c2	611	219	spellName	?spellName@@YAPBDF_N@Z	Boss.cpp
 97	0042b390	0042b51d	398	112	drawSpellBanner	?drawSpellBanner@@YAXXZ	Boss.cpp
-98	0042b520	0042b5ed	206	48	moveBossTo	?moveBossTo@@YAXHHNN@Z	Main.cpp
+98	0042b520	0042b5ed	206	48	moveBossTo	?moveBossTo@@YAXHHNN@Z	Boss.cpp
 99	0042b5f0	0042b8c7	728	195	bossRoam	?bossRoam@@YAXH@Z	Boss.cpp
 100	0042b910	0043cfbe	71343	18998	bossVolley	?bossVolley@@YAXXZ	BossShot.cpp

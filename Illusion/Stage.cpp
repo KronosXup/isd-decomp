@@ -1140,7 +1140,7 @@ void practiceBoss() {
         runData.power = 512;
         runData.graze /= 10;
         runData.bonus /= 10;
-        centerPlayer();
+        centerPlayer(runData);
         bombTimer = 0;
         immunity = -8;
         hitPending = 0;

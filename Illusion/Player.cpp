@@ -346,7 +346,7 @@ void startRun() {
     boss = emptyBoss;
     playTimer = emptyTimer;
     result = emptyFinish;
-    centerPlayer();
+    centerPlayer(runData);
     submenu = 0;
     for (i = 0; i < 11; ++i)
         if (CheckSoundMem(musicBank[i]) == 1)
@@ -479,7 +479,7 @@ void updatePilot() {
             }
             if (hitAge == 64) {
                 ringScale = 2.;
-                centerPlayer();
+                centerPlayer(runData);
                 runData.focus = 0;
                 hitPending = 0;
                 hitAge = 0;

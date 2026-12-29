@@ -10,11 +10,10 @@
     "worker": {
       "build.py": "3e209001ba1c2db679a68e52cac9d18cb64c16e42cf48675dcdd775c76f6d13f",
       "tools/shared.py": "dd52ba148a006db520bfa40c482c25d1f43b7dbdeb67b5344914b23360d570ec",
-      "tools/solution.py": "c727eb57c5fb60261b99bd4016ac1816fdcb9fb84d8a577261d3179b7bc5c011",
-      "tools/vs2008.py": "1b3862f24507c171eeecd8ca5625bf9733ed8fa43ec223660b8588bca4254eb7",
+      "tools/solution.py": "f7ae66ab0b668625b1ae77d8ed348731325ed2ba4a1f15a96c6a74307a2fab61",
+      "tools/vs2008.py": "4b7604f47a8eac55c142ac02722e08e46a805342622a7ed781fb46eabaf00382",
       "tools/winbuild.py": "54663f9c03deaf000ee237f3820e19744dc6637d64fcdac584a1bbd9fb617312",
-      "evidence/solution.sha256": "e308c786a27fdf83631271f288918191a14ef91c448546defdf9d275fcdd2b33",
-      "toolchain/game-order.txt": "2e1de94df59f98b3adafda54324bd892a26b9e225a574021f7b9463f85c007d9"
+      "evidence/solution.sha256": "65c32e7486e30ec39b1b851fad90d0d6215c96d0a25842ac01a0beb91b0b5f69"
     },
     "reference_mounted": false,
     "network": false,
@@ -24,15 +23,15 @@
   "stages": {
     "link": {
       "size": 2767360,
-      "sha256": "ce22e82ce3b38a2e1393f83d0fa51948403c9ed312cc19b8436f81c69c972c25",
-      "different_positions": 85474,
+      "sha256": "b15334734aa20df08c02430966fe1e435ef2fe0a4fd8cd0540ee8f27a8587338",
+      "different_positions": 85475,
       "first_difference": 264,
       "equal": false,
       "ignored_ranges": []
     },
     "native": {
       "size": 2767872,
-      "sha256": "ba67bdf3fae3d7f1cbbd96ee7739381aa812c513be6863336e80da50322ca660",
+      "sha256": "e33b83b82b06d555963b3db6bc990973d5db0b1f745b336958ab3e4b50706cd5",
       "different_positions": 36,
       "first_difference": 264,
       "equal": false,
@@ -58,7 +57,7 @@
   "sections": {
     "headers": {
       "size": 1024,
-      "sha256": "20a75d78144c1565a7b24b3994408f49c9fca9fe733d7b66773097af58dec975",
+      "sha256": "191b3afc43085449f799daa6dce741f2f4fcc288aa9147e1797e08c1af622129",
       "different_positions": 8,
       "first_difference": 264,
       "equal": false,
@@ -74,7 +73,7 @@
     },
     ".rdata": {
       "size": 418304,
-      "sha256": "3a7e91204c55ee979847eb0e2e206bf0a347f33082e81099c1e6358a7d82c6ee",
+      "sha256": "1d187442d95a8ad2924f0efc88fed80973d24cf3b8c878767c7dab949815832b",
       "different_positions": 22,
       "first_difference": 996,
       "equal": false,
@@ -106,7 +105,7 @@
     }
   },
   "normalization": {
-    "native_sha256": "ba67bdf3fae3d7f1cbbd96ee7739381aa812c513be6863336e80da50322ca660",
+    "native_sha256": "e33b83b82b06d555963b3db6bc990973d5db0b1f745b336958ab3e4b50706cd5",
     "final_sha256": "bf2f972be20f07c84e17aaa3be82bed1e637eb201349e6adf88ea9ce91ca57d6",
     "fields": [
       {
@@ -141,21 +140,21 @@
         "field": "COFF.TimeDateStamp",
         "offset": 264,
         "size": 4,
-        "before": "4df0326b",
+        "before": "b707336b",
         "after": "ea5aa954"
       },
       {
         "field": "Debug.TimeDateStamp",
         "offset": 2107876,
         "size": 4,
-        "before": "4df0326b",
+        "before": "b707336b",
         "after": "ea5aa954"
       },
       {
         "field": "CodeView.GUID",
         "offset": 2515140,
         "size": 16,
-        "before": "69a256831cd99149afdd3951d10096a9",
+        "before": "1f14a09398f64348b1f26cad7ddc6ffa",
         "after": "bb9fdc1c35f4d84fa96b111f6286e133"
       },
       {
@@ -169,7 +168,7 @@
         "field": "OptionalHeader.CheckSum",
         "offset": 344,
         "size": 4,
-        "before": "1c662a00",
+        "before": "d9d02a00",
         "after": "d4352b00"
       }
     ],

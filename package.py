@@ -22,7 +22,7 @@ FILES = {
     "Illusion": """
         Boss.cpp BossShot.cpp Bullet.cpp Collision.cpp Draw.cpp Enemy.cpp EnemyShot.cpp
         Entry.cpp File.cpp Input.cpp Item.cpp Main.cpp Math.cpp Menu.cpp Player.cpp
-        Score.cpp Stage.cpp System.cpp GV.h define.h function.h struct.h
+        Score.cpp Stage.cpp System.cpp aim-player.inl GV.h define.h function.h struct.h
         Illusion.vcproj Illusion.rc
     """,
     "tools": """
@@ -34,11 +34,10 @@ FILES = {
         original.py provenance.py smoke.py window.c
     """,
     "replays": "README.md compare.py recorded.py run.py suite.py sample.c inside.sh test_compare.py",
-    "toolchain": "game-order.txt",
     "windows": "build.cmd build.ps1 Capture.cs sxs.config",
     "docs": "history.md order.md behavior.md",
     "evidence": """
-        runs.tsv fields.tsv trials.tsv replay.tsv accepted.json wine-pdb.json
+        runs.tsv fields.tsv layout.tsv trials.tsv replay.tsv accepted.json wine-pdb.json
         replay-bundled.tsv replay-bundled.json
         replay-build.json replay-summary.json replay-final.tsv replay-saved.tsv replay-stock.tsv replay-controls.tsv
         solution.sha256 build.md dx.tsv functions.tsv globals.tsv literals.tsv phase13.md phase13.tsv strings.tsv text.tsv units.md
@@ -72,7 +71,7 @@ def selected(root=ROOT):
             raw and b"\0" not in raw and not raw.startswith((b"MZ", b"PK", b"!<arch>")),
             f"非文本输入 {rel}",
         )
-        if rel.parts[0] == "Illusion" or rel.name in ("Illusion.sln", "game-order.txt"):
+        if rel.parts[0] == "Illusion" or rel.name == "Illusion.sln":
             check = raw.replace(b"\r\n", b"")
             require(b"\n" not in check and b"\r" not in check, f"工程需要 CRLF {rel}")
             require(raw.decode("cp932").encode("cp932") == raw, f"工程需要 CP932 {rel}")
@@ -90,7 +89,6 @@ def pack(path, project=None, *, root=ROOT):
         files = [
             (project / n, "★Illusion/" + n, False) for n in check_solution(project)
         ]
-        files.append((ROOT / "toolchain/game-order.txt", "order.txt", False))
     with ZipFile(path, "x") as z:
         for p, name, executable in files:
             info = ZipInfo(name)

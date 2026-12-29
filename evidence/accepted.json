@@ -2,15 +2,15 @@
   "stages": {
     "link": {
       "size": 2767360,
-      "sha256": "763f51594f41053fc9ace1a40f98eb9bd22bacb67c52c5bbfbf0855484ebf622",
-      "different_positions": 85474,
+      "sha256": "038663ce8c0ba44cd8fff9462c9c477ebf93829142635d7e1c224c8adf65ae2e",
+      "different_positions": 85475,
       "first_difference": 264,
       "equal": false,
       "ignored_ranges": []
     },
     "native": {
       "size": 2767872,
-      "sha256": "4c4b07479e79b6486695fe3f4ec7694ee10d0511c000e632bf5229f8877ec5da",
+      "sha256": "1e337d8efb55e0d233925dc1e3c3b2bc0c8d204a5053930f5a0b599f9c0cadb9",
       "different_positions": 29,
       "first_difference": 264,
       "equal": false,
@@ -44,7 +44,7 @@
     "sections": {
       "headers": {
         "size": 1024,
-        "sha256": "16bbc409a3f8c0f038dc4369b629cc1ee11c40f31ba054e78c0dc7ec0f147e72",
+        "sha256": "eea5765832af67c8ae79f37fa237904cfca46742e4b807d5f4eaebc22a6532ec",
         "different_positions": 7,
         "first_difference": 264,
         "equal": false,
@@ -60,7 +60,7 @@
       },
       ".rdata": {
         "size": 418304,
-        "sha256": "17959435fedd661ae1f64c13abb1d8cce553160e9d9fb6f73c67b709935812c2",
+        "sha256": "01652b8c3aaa0a5e75b0453f3ff3a1565868f67ba15456be54d284ebd7dbdc6e",
         "different_positions": 22,
         "first_difference": 996,
         "equal": false,
@@ -1141,7 +1141,7 @@
     ],
     "code_contributions": 4008,
     "source_functions": 101,
-    "ltcg_text": 122,
+    "ltcg_text": 123,
     "ltcg_rdata": 982,
     "archive_code_verified": 3906,
     "import_thunks": 1,
@@ -2000,7 +2000,7 @@
   "dx_entries": 59,
   "dx_bytes": 14053,
   "normalization": {
-    "native_sha256": "4c4b07479e79b6486695fe3f4ec7694ee10d0511c000e632bf5229f8877ec5da",
+    "native_sha256": "1e337d8efb55e0d233925dc1e3c3b2bc0c8d204a5053930f5a0b599f9c0cadb9",
     "final_sha256": "bf2f972be20f07c84e17aaa3be82bed1e637eb201349e6adf88ea9ce91ca57d6",
     "fields": [
       {
@@ -2035,21 +2035,21 @@
         "field": "COFF.TimeDateStamp",
         "offset": 264,
         "size": 4,
-        "before": "3dde326b",
+        "before": "ed07336b",
         "after": "ea5aa954"
       },
       {
         "field": "Debug.TimeDateStamp",
         "offset": 2107876,
         "size": 4,
-        "before": "3dde326b",
+        "before": "ed07336b",
         "after": "ea5aa954"
       },
       {
         "field": "CodeView.GUID",
         "offset": 2515140,
         "size": 16,
-        "before": "9adcb7e3a587ed4b893167936e238ae0",
+        "before": "35b13004b6f8e04cb27f1d2f75826538",
         "after": "bb9fdc1c35f4d84fa96b111f6286e133"
       },
       {
@@ -2063,7 +2063,7 @@
         "field": "OptionalHeader.CheckSum",
         "offset": 344,
         "size": 4,
-        "before": "b87e2a00",
+        "before": "f0d92a00",
         "after": "d4352b00"
       }
     ],
