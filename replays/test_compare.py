@@ -151,6 +151,31 @@ class ReplayTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "input stream"):
             segments(x, True, 0, 1, tape())
 
+    def test_final_terminator_is_observed_but_not_a_clear(self):
+        # Surviving the recorded loss lets updateWeapons read inputs[runFrame] == 0xff.
+        data = frames(7)
+        data[:, 3] = 7
+        data[-1, [5, 502, 505]] = (3, 1, 255)
+        attributes = np.zeros((7, 3), dtype="<u8")
+        a = artificial(self.root / "retail", data, attributes)
+        b = artificial(self.root / "native", data, attributes)
+        report = compare(a, b)
+        self.assertTrue(report["passed"])
+        self.assertEqual(report["compared"], 7)
+        self.assertEqual(report["reference"]["last"]["end"], "terminator")
+        self.assertFalse(report["reference"]["tape_checks"]["recorded_end"]["matched"])
+        self.assertFalse(compare(a, self.base)["passed"])
+        data[-1, 3] = 10
+        self.assertEqual(summary(data[-1])["end"], "terminator")
+        self.assertIsNone(credits(data))
+
+    def test_reject_nonterminal_or_extra_input(self):
+        for length, ended, key in [(7, 0, 255), (7, 1, 0), (8, 1, 255), (6, 1, 255)]:
+            x = frames(length)
+            x[-1, [5, 502, 505]] = (1, ended, key)
+            with self.subTest(length=length, ended=ended, key=key), self.assertRaises(ValueError):
+                segments(x, False, 0, 1, tape())
+
     def test_speed(self):
         x = frames()
         x[2:, 480] = 20

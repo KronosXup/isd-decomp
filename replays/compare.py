@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from recorded import checkpoints, credits, number, replay_length
+from recorded import checkpoints, credits, number, playback_end, replay_length
 
 WIDTH = 640
 RETAIL = "bf2f972be20f07c84e17aaa3be82bed1e637eb201349e6adf88ea9ce91ca57d6"
@@ -71,11 +71,7 @@ def summary(row):
         "stage_frame": number(row, 476),
         "ship": number(row, 4, 1),
         "difficulty": number(row, 2, 1),
-        "end": "clear"
-        if row[502] and row[3] == 10
-        else "out"
-        if row[5] == 255
-        else "playing",
+        "end": playback_end(row),
         "lives": number(row, 5, 1, True),
         "misses": number(row, 20, 2),
         "bombs_used": number(row, 22, 2),
@@ -118,7 +114,12 @@ def segments(data, retry, points, rate, replay, preheld=False):
     end = int(beginnings[-1])
     for x in [data[:end], data[end:]] if end else [data]:
         require(np.array_equal(u32(x, 472), np.arange(1, len(x) + 1)), "frame gap")
-        require(len(x) <= limit, "input overrun")
+        # File.cpp stores N keys and one 0xff. Player.cpp can consume that last
+        # byte in its own update. Keep the update in the comparison if observed.
+        require(
+            len(x) <= limit or (len(x) == limit + 1 and playback_end(x[-1]) == "terminator"),
+            "input overrun",
+        )
         require(
             x[:, 505].tobytes() == replay[35 : 35 + len(x)],
             "input stream differs from replay",

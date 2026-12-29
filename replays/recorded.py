@@ -54,6 +54,17 @@ def full_replay(tape):
     return n
 
 
+def playback_end(row):
+    """Classify the observed update independently of the saved checkpoints."""
+    if row[502] and row[505] == 255:
+        return "terminator"
+    if row[5] == 255:
+        return "out"
+    if row[502] and row[3] == 10:
+        return "clear"
+    return "playing"
+
+
 def checkpoints(tape, rows):
     """A mismatch here can be a property of retail playback. Report it separately."""
     n = replay_length(tape)
@@ -103,7 +114,7 @@ def checkpoints(tape, rows):
             }
         )
     last = rows[-1]
-    clear = bool(last[502] and last[3] == 10)
+    clear = playback_end(last) == "clear"
     if lost is not None:
         kind = "out"
         final = lost
@@ -135,7 +146,7 @@ def checkpoints(tape, rows):
 
 def credits(rows):
     """Recompute all three subtotals and the 100 additions from Stage.cpp, using observed rank."""
-    if not (rows[-1, 502] and rows[-1, 3] == 10):
+    if playback_end(rows[-1]) != "clear":
         return None
     result = rows[rows[:, 3] == 10]
     if len(result) != 890 or any(number(r, 476) != i for i, r in enumerate(result)):
