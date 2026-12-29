@@ -38,7 +38,9 @@ original=/path/to/ISD_v130.zip
 
 ## 回放测试
 
-[测试脚本](replays/README.md)分别运行发行程序和未还原标识的 `native/Illusion.exe`，比较输入、逻辑状态及活动物体的位置摘要。[当前 Windows 构建的 9 份回放](evidence/replay-noorder.tsv)共 322,970 个逻辑帧。两份程序的核心状态和活动物体位置摘要逐帧一致。计时、绘制和颜色等字段存在差异，未比较逐帧画面。样本来源及历史批次见[回放报告](docs/behavior.md)。
+回放以发行版实际播放的过程和结束帧为基准。对照程序为保留构建标识的 Windows 版 `native/Illusion.exe`。在相同的 60 Hz 受控时钟下，白机、黑机各 5 份录像和另 1 份四面练习共比较 442,268 帧。11 份的输入、采集的游戏状态、随机数和 640 × 480 画面均逐帧一致。
+
+其中 4 份重现了录像保存的结局，其余 7 份在发行版中也偏离了录制结果。详见[回放报告](docs/behavior.md)、[逐份结果](evidence/replay-frames.tsv)和[两侧摘要](evidence/replay-frame-hashes.tsv)。仓库中的[逻辑回归脚本](replays/README.md)另有一批[快进测试记录](evidence/replay-noorder.tsv)。
 
 ## 工程索引
 

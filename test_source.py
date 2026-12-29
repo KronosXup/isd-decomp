@@ -362,6 +362,54 @@ class SourceTests(unittest.TestCase):
         self.assertEqual(saved["stages"]["release"]["sha256"], TARGET_SHA256)
         self.assertEqual(saved["source"]["archive_code_verified"], 3906)
 
+    def test_retail_playback_frames(self):
+        cases = list(tsv("replay-frames.tsv"))
+        traces = list(tsv("replay-frame-hashes.tsv"))
+        native = load_json(ROOT / "evidence/accepted.json")["stages"]["native"]["sha256"]
+        self.assertEqual([r["case"] for r in cases], [f"r{i:02d}" for i in range(1, 12)])
+        self.assertEqual(len(traces), 2 * len(cases))
+        for key in ("tape_sha256", "inputs_sha256"):
+            fingerprints = {r[key] for r in cases}
+            self.assertEqual(len(fingerprints), len(cases))
+            self.assertTrue(fingerprints.isdisjoint(r[key] for r in tsv("replay-noorder.tsv")))
+        for ship, frames, saved in (("white", 161040, 1), ("black", 267047, 3)):
+            runs = [r for r in cases if r["ship"] == ship and r["practice"] == "0"]
+            self.assertEqual(len(runs), 5)
+            self.assertEqual(sum(int(r["frames"]) for r in runs), frames)
+            self.assertEqual(sum(int(r["recorded_end_match"]) for r in runs), saved)
+        self.assertEqual(sum(int(r["frames"]) for r in cases), 442268)
+        self.assertEqual(sum(int(r["pickups"]) for r in cases), 1409202)
+        self.assertEqual(sum(r["end"] == "terminator" for r in cases), 1)
+        for row in cases:
+            with self.subTest(case=row["case"]):
+                sides = {r["program"]: r for r in traces if r["case"] == row["case"]}
+                self.assertEqual(set(sides), {"retail", "native"})
+                a, b = sides["retail"], sides["native"]
+                self.assertEqual(a["exe_sha256"], TARGET_SHA256)
+                self.assertEqual(b["exe_sha256"], native)
+                for key in ("frames", "end", "stage"):
+                    self.assertEqual(a[key], row[key])
+                    self.assertEqual(b[key], row[key])
+                for key in ("keys", "state", "rng", "pixels", "pickups"):
+                    self.assertRegex(a[key + "_sha256"], r"^[0-9a-f]{64}$")
+                    self.assertEqual(a[key + "_sha256"], b[key + "_sha256"])
+                self.assertEqual(a["lives"], b["lives"])
+                self.assertEqual(row["passed"], "1")
+                self.assertEqual(row["unpaired"], "0")
+                for key in ("input", "state", "rng", "fp", "image", "pixel"):
+                    self.assertEqual(row[key + "_diff"], "0")
+                self.assertEqual(sum(int(row[f"item_{i}"]) for i in range(1, 9)), int(row["pickups"]))
+                if row["end"] == "terminator":
+                    self.assertEqual(int(row["frames"]), int(row["recorded_inputs"]) + 1)
+                else:
+                    self.assertLessEqual(int(row["frames"]), int(row["recorded_inputs"]))
+                matched = (
+                    row["end"] == row["recorded_end"]
+                    and row["stage"] == row["recorded_end_stage"]
+                    and row["frames"] == row["expected_end_frame"]
+                )
+                self.assertEqual(int(row["recorded_end_match"]), int(matched))
+
     def test_no_order_replay_records(self):
         cases = list(tsv("replay-noorder.tsv"))
         target = load_json(ROOT / "evidence/accepted.json")["stages"]["native"]["sha256"]

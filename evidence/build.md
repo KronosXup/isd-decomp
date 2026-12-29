@@ -92,7 +92,9 @@ PDB 中的 4,008 个代码贡献块由 101 个游戏函数、3,906 个库代码�
 | [phase13.tsv](phase13.tsv) | 源码布局调整前的 `list1`、`zip1`、`nomodel` 三批 Windows 构建 |
 | [trials.tsv](trials.tsv) | 695 次历史实验。657 份成品已复查长度、摘要、整文件、代码节和游戏区，38 次未生成成品。能取得原始 LINK 文件时也复查该阶段。580 条记录有九字段读数，其中 4 条为零，包含使用额外辅助函数的早期实验 |
 | [replay.tsv](replay.tsv) | 历史编译器和浮点配置对照 |
-| [replay-noorder.tsv](replay-noorder.tsv) | 当前 Windows 原始成品与发行版的 9 份回放，含输入、结局和采样摘要 |
+| [replay-frames.tsv](replay-frames.tsv) | 当前 Windows 原始成品与发行版的 11 份原速回放，含实测结束帧、录制结局、逐帧状态与画面差异 |
+| [replay-frame-hashes.tsv](replay-frame-hashes.tsv) | 上述两套程序各 11 条记录，含输入、状态、随机数、画面及拾取事件的摘要 |
+| [replay-noorder.tsv](replay-noorder.tsv) | 当前 Windows 原始成品与发行版的 9 份快进逻辑回归，含输入、结局和采样摘要 |
 | [replay-build.json](replay-build.json) | 旧版回放批次实际使用的未还原 Windows 成品，构建版本与当前样本分别记录 |
 | [回放测试报告](../docs/behavior.md) | [默认回放](replay-stock.tsv)、[原包设置对照](replay-bundled.tsv)及[完整设置对照](replay-final.tsv) |
 

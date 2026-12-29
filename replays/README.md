@@ -114,6 +114,6 @@ build="$run/build"
 
 `tape_checks.recorded_end` 另行核对录像保存的结局、关卡和预期结束帧。录制时出局的文件将最终状态保存在当前关卡槽内，预期帧数为 N。通关时终点按 1.30 的片尾逻辑计算。`final.different` 列出保存值与实测值不同的字段。
 
-[当前构建的回放记录](../evidence/replay-noorder.tsv)中，`tape_sha256` 对应整个文件，`inputs_sha256` 只计算逐帧按键，不含终止符。`same_endpoint` 表示结局、关卡和帧数与记录相符，`final_diff` 为结算或出局数据的差异字段。
+[9 份快进回归记录](../evidence/replay-noorder.tsv)中，`tape_sha256` 对应整个文件，`inputs_sha256` 只计算逐帧按键，不含终止符。`same_endpoint` 表示结局、关卡和帧数与记录相符，`final_diff` 为结算或出局数据的差异字段。
 
-测试范围不包含全部进程内存、像素或音频输出。
+本目录的脚本不采集全部进程内存、像素或音频输出。[11 份原速回放的逐帧画面对照](../docs/behavior.md#逐帧状态与画面对照)使用单独的受控时钟和画面采集环境。这里的 `--rate 1` 仅指定游戏播放速度，不会启用该时钟或采集画面。
